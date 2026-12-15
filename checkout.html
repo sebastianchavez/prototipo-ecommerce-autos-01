@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirmación de pago | Autobril</title>
+<meta name="description" content="Completa tus datos de envío, elige el tipo de envío y el medio de pago para finalizar tu compra en Autobril.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen py-8 lg:py-12">
+  <div class="container-page">
+    <div class="mb-8">
+      <h1 class="font-display text-4xl lg:text-5xl font-bold text-slate-900">Confirmación de pago</h1>
+      <p class="text-slate-500 text-sm mt-1">Revisa tus datos y completa el pago de forma segura.</p>
+    </div>
+
+    <!-- Stepper -->
+    <ol id="stepper" class="flex items-center gap-2 sm:gap-4 mb-8 overflow-x-auto no-scrollbar">
+      <li class="step-item flex items-center gap-2 shrink-0" data-step="1">
+        <span class="step-num w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-emerald-600 text-white">1</span>
+        <span class="step-label text-sm font-semibold text-slate-800 hidden sm:block">Datos de envío</span>
+      </li>
+      <li class="w-8 sm:w-16 h-0.5 bg-slate-200 shrink-0"><span class="block h-full bg-emerald-500 w-0 transition-all" data-line="1"></span></li>
+      <li class="step-item flex items-center gap-2 shrink-0" data-step="2">
+        <span class="step-num w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500">2</span>
+        <span class="step-label text-sm font-semibold text-slate-400 hidden sm:block">Tipo de envío</span>
+      </li>
+      <li class="w-8 sm:w-16 h-0.5 bg-slate-200 shrink-0"><span class="block h-full bg-emerald-500 w-0 transition-all" data-line="2"></span></li>
+      <li class="step-item flex items-center gap-2 shrink-0" data-step="3">
+        <span class="step-num w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500">3</span>
+        <span class="step-label text-sm font-semibold text-slate-400 hidden sm:block">Medio de pago</span>
+      </li>
+    </ol>
+
+    <div id="contenido-checkout"></div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome('productos');
+  const D = window.DATA;
+
+  const OPCIONES_ENVIO = [
+    { id: 'retiro', nombre: 'Retiro en tienda', desc: 'Recoge gratis en Maipú, Quilicura o Concepción', costo: 0, plazo: 'Listo en 24 horas hábiles', icon: 'store' },
+    { id: 'estandar', nombre: 'Envío estándar', desc: 'Chilevisión sin cargo a todo el país', costo: 3990, plazo: '3 a 7 días hábiles', icon: 'truck' },
+    { id: 'express', nombre: 'Envío express', desc: 'Prioridad en regiones metropolitanas', costo: 7990, plazo: '24 a 48 horas', icon: 'truck' }
+  ];
+
+  const MEDIOS_PAGO = [
+    { id: 'tarjeta', nombre: 'Tarjeta de crédito o débito', desc: 'Visa, Mastercard y American Express', icon: 'card' },
+    { id: 'webpay', nombre: 'WebPay / Transferencia', desc: 'Pago seguro vía banco en línea', icon: 'bank' },
+    { id: 'efectivo', nombre: 'Efectivo en tienda', desc: 'Paga al momento de retirar tu pedido', icon: 'cash' }
+  ];
+
+  const state = {
+    paso: 1,
+    envio: 'retiro',
+    pago: 'tarjeta',
+    envioDatos: {},
+    pagoDatos: {}
+  };
+
+  const usuario = Store.getUser();
+  const direcciones = Store.getAddresses();
+  if (usuario) {
+    state.envioDatos = {
+      receptor: usuario.nombre || '',
+      telefono: usuario.telefono || '',
+      email: usuario.email || '',
+      region: 'Región Metropolitana',
+      comuna: '',
+      direccion: '',
+      numero: '',
+      depto: '',
+      referencia: ''
+    };
+  }
+
+  const cont = document.getElementById('contenido-checkout');
+
+  /* ---------------------------------------------------------- HELPERS --- */
+  function marcarError(id, msg) {
+    const campo = document.getElementById(id);
+    const err = document.getElementById(id + '-error');
+    if (campo) campo.classList.add('field-invalid');
+    if (err) { err.textContent = msg; err.classList.add('visible'); }
+  }
+  function limpiarErrores() {
+    document.querySelectorAll('.field-invalid').forEach(c => c.classList.remove('field-invalid'));
+    document.querySelectorAll('.field-error').forEach(e => e.classList.remove('visible'));
+  }
+  function costoEnvio() {
+    const o = OPCIONES_ENVIO.find(x => x.id === state.envio);
+    const t = Store.calcTotals();
+    if (o.id === 'retiro') return 0;
+    if (t.subtotal >= 50000 && o.id === 'estandar') return 0;
+    if (t.cupon && t.cupon.tipo === 'envio') return 0;
+    return o.costo;
+  }
+
+  /* ----------------------------------------------------------- RENDER --- */
+  function render() {
+    actualizarStepper();
+    const t = Store.calcTotals();
+    const envioCosto = costoEnvio();
+    const total = Math.max(0, t.subtotal - t.descuento) + envioCosto;
+
+    cont.innerHTML = `
+      <div class="grid lg:grid-cols-[1fr_380px] gap-6 lg:gap-8 items-start">
+        <div class="space-y-5">
+          <!-- ============================ PASO 1 ====================== -->
+          <section class="card card-pad ${state.paso === 1 ? '' : 'hidden'}" data-paso="1">
+            <h2 class="font-bold text-lg text-slate-800 mb-1">Datos de envío</h2>
+            <p class="text-sm text-slate-500 mb-6">Completa los datos para enviar o retirar tu pedido.</p>
+
+            ${usuario ? `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 mb-6">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Direcciones guardadas</p>
+              ${direcciones.length ? `
+                <div class="space-y-2">
+                  ${direcciones.map(d => `
+                    <label class="flex items-start gap-2.5 text-sm cursor-pointer p-2.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 transition">
+                      <input type="radio" name="dir-guardada" value="${d.id}" class="mt-0.5 accent-emerald-600">
+                      <span class="flex-1">
+                        <span class="block font-semibold text-slate-800">${fmt.esc(d.nombre || 'Dirección')} · ${fmt.esc(d.direccion)} ${fmt.esc(d.numero || '')}</span>
+                        <span class="block text-xs text-slate-500">${fmt.esc(d.comuna)}, ${fmt.esc(d.region)}</span>
+                      </span>
+                    </label>`).join('')}
+                </div>` : `<p class="text-xs text-slate-400">No tienes direcciones guardadas. Completa el formulario.</p>`}
+            </div>` : ''}
+
+            <form id="form-envio" class="space-y-4" novalidate>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="label" for="receptor">Nombre completo *</label>
+                  <input type="text" id="receptor" class="field" value="${fmt.esc(state.envioDatos.receptor || '')}" placeholder="Juan Pérez">
+                  <p class="field-error" id="receptor-error"></p>
+                </div>
+                <div>
+                  <label class="label" for="telefono">Teléfono *</label>
+                  <input type="tel" id="telefono" class="field" value="${fmt.esc(state.envioDatos.telefono || '')}" placeholder="+56 9 1234 5678">
+                  <p class="field-error" id="telefono-error"></p>
+                </div>
+              </div>
+
+              <div>
+                <label class="label" for="email">Correo electrónico *</label>
+                <input type="email" id="email" class="field" value="${fmt.esc(state.envioDatos.email || '')}" placeholder="tu@correo.cl">
+                <p class="field-error" id="email-error"></p>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="label" for="region">Región *</label>
+                  <select id="region" class="field">
+                    <option value="">Selecciona una región</option>
+                    ${D.REGIONES.map(r => `<option ${state.envioDatos.region === r ? 'selected' : ''}>${r}</option>`).join('')}
+                  </select>
+                  <p class="field-error" id="region-error"></p>
+                </div>
+                <div>
+                  <label class="label" for="comuna">Comuna *</label>
+                  <input type="text" id="comuna" class="field" list="lista-comunas" value="${fmt.esc(state.envioDatos.comuna || '')}" placeholder="Maipú">
+                  <datalist id="lista-comunas">${D.COMUNAS_RM.map(c => `<option value="${c}">`).join('')}</datalist>
+                  <p class="field-error" id="comuna-error"></p>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="label" for="direccion">Dirección *</label>
+                  <input type="text" id="direccion" class="field" value="${fmt.esc(state.envioDatos.direccion || '')}" placeholder="Av. Américo Vespucio Sur">
+                  <p class="field-error" id="direccion-error"></p>
+                </div>
+                <div>
+                  <label class="label" for="numero">Número *</label>
+                  <input type="text" id="numero" class="field" value="${fmt.esc(state.envioDatos.numero || '')}" placeholder="1250">
+                  <p class="field-error" id="numero-error"></p>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="label" for="depto">Depto /_OF / Unidad</label>
+                  <input type="text" id="depto" class="field" value="${fmt.esc(state.envioDatos.depto || '')}" placeholder="Opcional">
+                </div>
+                <div>
+                  <label class="label" for="referencia">Referencia</label>
+                  <input type="text" id="referencia" class="field" value="${fmt.esc(state.envioDatos.referencia || '')}" placeholder="Portón negro, timbre 4">
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-2">
+                <button type="button" id="btn-paso-2" class="btn-dark">Continuar ${ICONS.arrowRight}</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- ============================ PASO 2 ====================== -->
+          <section class="card card-pad ${state.paso === 2 ? '' : 'hidden'}" data-paso="2">
+            <h2 class="font-bold text-lg text-slate-800 mb-1">Tipo de envío</h2>
+            <p class="text-sm text-slate-500 mb-6">Elige cómo quieres recibir tu pedido.</p>
+
+            <div class="space-y-3">
+              ${OPCIONES_ENVIO.map(o => `
+                <label class="flex items-start gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition ${state.envio === o.id ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
+                  <input type="radio" name="tipo-envio" value="${o.id}" class="mt-1 accent-emerald-600" ${state.envio === o.id ? 'checked' : ''}>
+                  <span class="flex-1">
+                    <span class="flex items-center gap-2">
+                      <span class="text-emerald-600">${ICONS[o.icon]}</span>
+                      <span class="font-semibold text-slate-800">${o.nombre}</span>
+                    </span>
+                    <span class="block text-sm text-slate-500 mt-1">${o.desc}</span>
+                    <span class="block text-xs font-semibold text-slate-600 mt-1.5">${o.plazo}</span>
+                  </span>
+                  <span class="font-bold text-slate-800 shrink-0">
+                    ${(o.id !== 'retiro' && t.subtotal >= 50000 && o.id === 'estandar') || o.id === 'retiro' ? '<span class="text-emerald-600">Gratis</span>' : fmt.precio(o.costo)}
+                  </span>
+                </label>`).join('')}
+            </div>
+
+            <div class="flex justify-between pt-6 mt-6 border-t border-slate-100">
+              <button type="button" id="btn-volver-1" class="btn-ghost btn-sm">${ICONS.chevronLeft} Volver</button>
+              <button type="button" id="btn-paso-3" class="btn-dark">Continuar ${ICONS.arrowRight}</button>
+            </div>
+          </section>
+
+          <!-- ============================ PASO 3 ====================== -->
+          <section class="card card-pad ${state.paso === 3 ? '' : 'hidden'}" data-paso="3">
+            <h2 class="font-bold text-lg text-slate-800 mb-1">Medio de pago</h2>
+            <p class="text-sm text-slate-500 mb-6">Todos los pagos se procesan en un entorno seguro.</p>
+
+            <div class="space-y-3 mb-6">
+              ${MEDIOS_PAGO.map(m => `
+                <label class="flex items-center gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition ${state.pago === m.id ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
+                  <input type="radio" name="medio-pago" value="${m.id}" class="accent-emerald-600" ${state.pago === m.id ? 'checked' : ''}>
+                  <span class="flex-1">
+                    <span class="block font-semibold text-slate-800">${m.nombre}</span>
+                    <span class="block text-sm text-slate-500">${m.desc}</span>
+                  </span>
+                  <span class="text-emerald-600">${ICONS.lock}</span>
+                </label>`).join('')}
+            </div>
+
+            <!-- Campos de tarjeta -->
+            <div id="campos-tarjeta" class="${state.pago === 'tarjeta' ? '' : 'hidden'} space-y-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <div>
+                <label class="label" for="num-tarjeta">Número de tarjeta *</label>
+                <div class="input-group">
+                  <span class="input-icon" id="ic-card"></span>
+                  <input type="text" id="num-tarjeta" class="field pl-10 tracking-wider" placeholder="4539 1488 0343 6467" maxlength="24" inputmode="numeric">
+                </div>
+                <p class="field-error" id="num-tarjeta-error"></p>
+              </div>
+              <div>
+                <label class="label" for="nombre-tarjeta">Nombre en la tarjeta *</label>
+                <input type="text" id="nombre-tarjeta" class="field" placeholder="JUAN P PEREZ">
+                <p class="field-error" id="nombre-tarjeta-error"></p>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="label" for="vencimiento">Vencimiento *</label>
+                  <input type="text" id="vencimiento" class="field" placeholder="MM/AA" maxlength="5" inputmode="numeric">
+                  <p class="field-error" id="vencimiento-error"></p>
+                </div>
+                <div>
+                  <label class="label" for="cvv">CVV *</label>
+                  <input type="password" id="cvv" class="field" placeholder="123" maxlength="4" inputmode="numeric">
+                  <p class="field-error" id="cvv-error"></p>
+                </div>
+              </div>
+              <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+                <input type="checkbox" id="guardar-tarjeta" class="mt-0.5 w-4 h-4 accent-emerald-600">
+                Guardar esta tarjeta para futuras compras
+              </label>
+            </div>
+
+            <!-- Campos transferencia -->
+            <div id="campos-webpay" class="${state.pago === 'webpay' ? '' : 'hidden'} p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                Al confirmar el pedido te redirigiremos a la plataforma de pago seguro de tu banco
+                para completar la transferencia. También puedes pagar con WebPay.
+              </p>
+              <div class="p-3 rounded-lg bg-white border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Datos para transferencia</p>
+                <p class="text-sm text-slate-800 font-mono">Banco Estado · Cuenta 123456789 · RUT 76.543.210-9</p>
+                <p class="text-xs text-slate-500 mt-1">Autobril Ltda. · Autobril Ltda.</p>
+              </div>
+            </div>
+
+            <!-- Campos efectivo -->
+            <div id="campos-efectivo" class="${state.pago === 'efectivo' ? '' : 'hidden'} p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Tu pedido se marcará como <b>pendiente de pago</b> y podrás cancelarlo en efectivo
+                al momento de retirarlo en cualquiera de nuestras tiendas. Te avisaremos por email
+                y WhatsApp cuando esté listo.
+              </p>
+              <ul class="mt-3 space-y-1.5 text-sm text-slate-600">
+                ${D.TIENDAS.map(t => `<li class="flex items-start gap-2"><span class="text-emerald-600 mt-0.5">${ICONS.pin}</span><span><b>${t.nombre}</b> — ${t.direccion}</span></li>`).join('')}
+              </ul>
+            </div>
+
+            <label class="flex items-start gap-2.5 mt-6 text-xs text-slate-600 cursor-pointer">
+              <input type="checkbox" id="acepto-terminos" class="mt-0.5 w-4 h-4 accent-emerald-600">
+              Acepto los <a href="politicas.html#terminos" class="text-emerald-600 underline font-semibold">términos y condiciones</a> y la
+              <a href="politicas.html" class="text-emerald-600 underline font-semibold">política de privacidad</a>
+            </label>
+            <p class="field-error" id="acepto-terminos-error"></p>
+
+            <div class="flex justify-between pt-6 mt-6 border-t border-slate-100">
+              <button type="button" id="btn-volver-2" class="btn-ghost btn-sm">${ICONS.chevronLeft} Volver</button>
+              <button type="button" id="btn-pagar" class="btn-primary btn-lg">${ICONS.lock} Confirmar pago ${fmt.precio(total)}</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ============================================ RESUMEN ===== -->
+        <aside class="lg:sticky lg:top-32 space-y-4">
+          <div class="card card-pad">
+            <h2 class="font-bold text-lg text-slate-800 mb-4">Tu pedido</h2>
+
+            <ul class="space-y-3 max-h-64 overflow-y-auto pr-1 mb-4">
+              ${t.items.map(i => `
+                <li class="flex gap-3">
+                  <div class="w-14 h-14 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-100 relative">
+                    <img src="${i.imagen}" alt="" loading="lazy" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+                    <span class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-slate-800 text-white text-[10px] font-bold rounded-full flex items-center justify-center">${i.cantidad}</span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold text-slate-700 line-clamp-2 leading-snug">${fmt.esc(i.nombre)}</p>
+                    <p class="text-xs text-slate-400 mt-0.5">${fmt.precio(i.producto.precio)} c/u</p>
+                  </div>
+                  <span class="text-sm font-bold text-slate-800 shrink-0">${fmt.precio(i.subtotal)}</span>
+                </li>`).join('')}
+            </ul>
+
+            <dl class="space-y-2.5 text-sm border-t border-slate-100 pt-4">
+              <div class="flex justify-between">
+                <dt class="text-slate-500">Subtotal</dt>
+                <dd class="font-semibold text-slate-800">${fmt.precio(t.subtotal)}</dd>
+              </div>
+              ${t.descuento > 0 ? `
+              <div class="flex justify-between text-emerald-600">
+                <dt>Descuento (${t.cupon.codigo})</dt>
+                <dd class="font-semibold">-${fmt.precio(t.descuento)}</dd>
+              </div>` : ''}
+              <div class="flex justify-between">
+                <dt class="text-slate-500">Envío</dt>
+                <dd class="font-semibold ${envioCosto === 0 ? 'text-emerald-600' : 'text-slate-800'}">${envioCosto === 0 ? 'Gratis' : fmt.precio(envioCosto)}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-baseline">
+              <span class="font-bold text-slate-800">Total a pagar</span>
+              <span class="font-display text-3xl font-bold text-slate-900">${fmt.precio(total)}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 text-right">IVA incluido</p>
+          </div>
+
+          <div class="card card-pad">
+            <h3 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
+              <span class="text-emerald-600">${ICONS.shield}</span> Compra protegida
+            </h3>
+            <ul class="space-y-2 text-xs text-slate-500 leading-relaxed">
+              <li class="flex gap-2"><span class="text-emerald-500">${ICONS.check.replace('w-5 h-5','w-3.5 h-3.5')}</span> Pago procesado en entorno seguro</li>
+              <li class="flex gap-2"><span class="text-emerald-500">${ICONS.check.replace('w-5 h-5','w-3.5 h-3.5')}</span> Productos originales con factura</li>
+              <li class="flex gap-2"><span class="text-emerald-500">${ICONS.check.replace('w-5 h-5','w-3.5 h-3.5')}</span> 10 días para cambio o devolución</li>
+              <li class="flex gap-2"><span class="text-emerald-500">${ICONS.check.replace('w-5 h-5','w-3.5 h-3.5')}</span> Soporte técnico gratuito</li>
+            </ul>
+          </div>
+        </aside>
+      </div>`;
+
+    enganchar();
+  }
+
+  /* ------------------------------------------------------- STEPPER --- */
+  function actualizarStepper() {
+    document.querySelectorAll('.step-item').forEach(li => {
+      const n = +li.dataset.step;
+      const num = li.querySelector('.step-num');
+      const label = li.querySelector('.step-label');
+      const activo = n === state.paso;
+      const hecho = n < state.paso;
+      num.className = 'step-num w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ' +
+        (activo ? 'bg-emerald-600 text-white' : hecho ? 'bg-slate-800 text-white' : 'bg-slate-200 text-slate-500');
+      num.innerHTML = hecho ? ICONS.check.replace('w-5 h-5', 'w-4 h-4') : n;
+      label.className = 'step-label text-sm font-semibold hidden sm:block ' + (activo ? 'text-slate-800' : 'text-slate-400');
+    });
+    document.querySelectorAll('[data-line]').forEach(l => {
+      const n = +l.dataset.line;
+      l.classList.toggle('w-0', n >= state.paso);
+      l.classList.toggle('w-full', n < state.paso);
+    });
+  }
+
+  /* ------------------------------------------------------- EVENTOS --- */
+  function enganchar() {
+    const ic = document.getElementById('ic-card');
+    if (ic) ic.innerHTML = ICONS.info;
+
+    // Dirección guardada
+    document.querySelectorAll('[name="dir-guardada"]').forEach(r => {
+      r.addEventListener('change', () => {
+        const d = direcciones.find(x => x.id === r.value);
+        if (!d) return;
+        state.envioDatos = { ...state.envioDatos, ...d };
+        render();
+      });
+    });
+
+    // Paso 1 -> 2
+    document.getElementById('btn-paso-2')?.addEventListener('click', () => {
+      if (validarEnvio()) { state.paso = 2; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+
+    // Paso 2 <-> 3
+    document.getElementById('btn-paso-3')?.addEventListener('click', () => {
+      state.paso = 3; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('btn-volver-1')?.addEventListener('click', () => { state.paso = 1; render(); });
+    document.getElementById('btn-volver-2')?.addEventListener('click', () => { state.paso = 2; render(); });
+
+    // Tipo de envío
+    document.querySelectorAll('[name="tipo-envio"]').forEach(r => r.addEventListener('change', () => {
+      state.envio = r.value; render();
+    }));
+
+    // Medio de pago
+    document.querySelectorAll('[name="medio-pago"]').forEach(r => r.addEventListener('change', () => {
+      state.pago = r.value; render();
+    }));
+
+    // Formato tarjeta
+    const num = document.getElementById('num-tarjeta');
+    if (num) {
+      num.addEventListener('input', () => { num.value = formatearTarjeta(num.value); });
+      num.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-pagar').click(); }
+      });
+    }
+    const venc = document.getElementById('vencimiento');
+    if (venc) venc.addEventListener('input', () => { venc.value = formatearVencimiento(venc.value); });
+    const cvv = document.getElementById('cvv');
+    if (cvv) cvv.addEventListener('input', () => { cvv.value = cvv.value.replace(/\D/g, '').slice(0, 4); });
+
+    // Pagar
+    document.getElementById('btn-pagar')?.addEventListener('click', () => {
+      if (!validarPago()) return;
+      const t = Store.calcTotals();
+      const envioCosto = costoEnvio();
+      const envioOpt = OPCIONES_ENVIO.find(x => x.id === state.envio);
+      const pagoOpt = MEDIOS_PAGO.find(x => x.id === state.pago);
+
+      const btn = document.getElementById('btn-pagar');
+      btn.disabled = true;
+      btn.innerHTML = 'Procesando pago...';
+
+      setTimeout(() => {
+        const orden = Store.createOrder({
+          items: t.items.map(i => ({ id: i.id, nombre: i.nombre, precio: i.producto.precio, cantidad: i.cantidad, imagen: i.imagen })),
+          envio: { tipo: envioOpt.nombre, costo: envioCosto, plazo: envioOpt.plazo, fechaEntrega: null },
+          pago: {
+            medio: pagoOpt.nombre,
+            detalle: state.pago === 'tarjeta'
+              ? `Tarjeta terminada en ${(document.getElementById('num-tarjeta')?.value || '').replace(/\s/g, '').slice(-4) || '0000'}`
+              : state.pago === 'webpay' ? 'WebPay / Transferencia bancaria' : 'Efectivo en tienda'
+          },
+          direccion: { ...state.envioDatos },
+          subtotal: t.subtotal,
+          descuento: t.descuento,
+          cupon: t.cupon ? t.cupon.codigo : null,
+          envioCosto: envioCosto,
+          total: Math.max(0, t.subtotal - t.descuento) + envioCosto,
+          estado: state.pago === 'efectivo' ? 'Pendiente de pago' : 'Pagado'
+        });
+        window.location.href = 'orden-confirmada.html?id=' + encodeURIComponent(orden.id);
+      }, 1400);
+    });
+  }
+
+  /* ------------------------------------------------------ VALIDACIÓN --- */
+  function validarEnvio() {
+    limpiarErrores();
+    let ok = true;
+    const d = state.envioDatos;
+
+    const requeridos = [
+      ['receptor', 'Ingresa el nombre del receptor', v => v.trim().length >= 3],
+      ['telefono', 'Ingresa un teléfono de contacto válido', v => /^[\d\s+()-]{8,}$/.test(v.trim())],
+      ['email', 'Ingresa un correo electrónico válido', v => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v.trim())],
+      ['region', 'Selecciona una región', v => !!v],
+      ['comuna', 'Ingresa la comuna', v => v.trim().length >= 3],
+      ['direccion', 'Ingresa la dirección', v => v.trim().length >= 5],
+      ['numero', 'Ingresa el número de la dirección', v => v.trim().length >= 1]
+    ];
+
+    requeridos.forEach(([id, msg, valida]) => {
+      const el = document.getElementById(id);
+      const valor = el ? el.value : d[id];
+      if (!valida(valor || '')) { marcarError(id, msg); ok = false; }
+    });
+
+    // Guardar valores
+    ['receptor','telefono','email','region','comuna','direccion','numero','depto','referencia'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) state.envioDatos[id] = el.value.trim();
+    });
+
+    if (!ok) toast('Revisa los campos marcados en rojo', 'error');
+    return ok;
+  }
+
+  function validarPago() {
+    limpiarErrores();
+    let ok = true;
+
+    if (state.pago === 'tarjeta') {
+      const num = document.getElementById('num-tarjeta').value;
+      if (!validarTarjeta(num)) { marcarError('num-tarjeta', 'Número de tarjeta inválido'); ok = false; }
+      const nom = document.getElementById('nombre-tarjeta').value.trim();
+      if (nom.length < 3) { marcarError('nombre-tarjeta', 'Ingresa el nombre como aparece en la tarjeta'); ok = false; }
+      const venc = document.getElementById('vencimiento').value;
+      if (!/^\d{2}\/\d{2}$/.test(venc)) { marcarError('vencimiento', 'Usa el formato MM/AA'); ok = false; }
+      else {
+        const mes = +venc.slice(0, 2), anio = 2000 + +venc.slice(3);
+        const ahora = new Date();
+        if (mes < 1 || mes > 12) { marcarError('vencimiento', 'Mes inválido'); ok = false; }
+        else if (anio < ahora.getFullYear() || (anio === ahora.getFullYear() && mes < ahora.getMonth() + 1)) {
+          marcarError('vencimiento', 'La tarjeta está vencida'); ok = false;
+        }
+      }
+      const cvv = document.getElementById('cvv').value;
+      if (!/^\d{3,4}$/.test(cvv)) { marcarError('cvv', 'CVV inválido'); ok = false; }
+    }
+
+    const term = document.getElementById('acepto-terminos');
+    if (!term.checked) {
+      marcarError('acepto-terminos', 'Debes aceptar los términos y condiciones');
+      ok = false;
+    }
+
+    if (!ok) toast('Revisa los datos de pago', 'error');
+    return ok;
+  }
+
+  // Precargar datos al escribir
+  document.addEventListener('input', (e) => {
+    const id = e.target.id;
+    if (['receptor','telefono','email','region','comuna','direccion','numero','depto','referencia'].includes(id)) {
+      state.envioDatos[id] = e.target.value;
+    }
+  });
+
+  // Si no hay sesión iniciada, ofrecer iniciar sesión
+  if (!Store.isLoggedIn()) {
+    const aviso = document.createElement('div');
+    aviso.className = 'card card-pad mb-6 flex flex-wrap items-center justify-between gap-3 border-amber-200 bg-amber-50';
+    aviso.innerHTML = `
+      <p class="text-sm text-amber-900 flex items-center gap-2">
+        <span class="text-amber-600">${ICONS.info}</span>
+        ¿Ya tienes cuenta? Inicia sesión para guardar tus direcciones y ver el historial de pedidos.
+      </p>
+      <div class="flex gap-2">
+        <a href="login.html?redirect=checkout.html" class="btn-dark btn-sm">Iniciar sesión</a>
+        <a href="registro.html?redirect=checkout.html" class="btn-outline btn-sm">Crear cuenta</a>
+      </div>`;
+    cont.parentElement.insertBefore(aviso, cont);
+  }
+
+  render();
+});
+</script>
+</body>
+</html>

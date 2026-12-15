@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrito de compras | Autobril</title>
+<meta name="description" content="Revisa los productos en tu carrito de compras, aplica cupones y finaliza tu pedido en Autobril.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen py-8 lg:py-12">
+  <div class="container-page">
+    <!-- Encabezado -->
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <h1 class="font-display text-4xl lg:text-5xl font-bold text-slate-900">Carrito de compras</h1>
+        <p class="text-slate-500 text-sm mt-1" id="subtitulo-carrito"></p>
+      </div>
+      <a href="productos.html" class="btn-ghost btn-sm">
+        <span id="ic-back"></span> Seguir comprando
+      </a>
+    </div>
+
+    <div id="contenido-carrito"></div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome('productos');
+  document.getElementById('ic-back').innerHTML = ICONS.chevronLeft;
+
+  const cont = document.getElementById('contenido-carrito');
+
+  function render() {
+    const t = Store.calcTotals();
+    const n = Store.getCartCount();
+
+    document.getElementById('subtitulo-carrito').textContent = n
+      ? `${n} artículo${n === 1 ? '' : 's'} en tu carrito`
+      : 'Tu carrito está vacío';
+
+    if (!t.items.length) {
+      cont.innerHTML = `
+        <div class="card py-20 px-6 text-center max-w-lg mx-auto">
+          <div class="w-24 h-24 mx-auto rounded-2xl bg-slate-100 text-slate-300 flex items-center justify-center mb-6" id="ic-vacio"></div>
+          <h2 class="font-display text-2xl text-slate-800">Tu carrito está vacío</h2>
+          <p class="text-slate-500 mt-2 mb-7">
+            Todavía no has agregado productos. Explora nuestro catálogo y encuentra
+            todo lo que necesitas para tu próximo trabajo de pintura.
+          </p>
+          <a href="productos.html" class="btn-primary">Explorar catálogo</a>
+        </div>`;
+      document.getElementById('ic-vacio').innerHTML = ICONS.cart;
+      return;
+    }
+
+    cont.innerHTML = `
+      <div class="grid lg:grid-cols-[1fr_380px] gap-6 lg:gap-8 items-start">
+        <!-- ============================================== ITEMS ==== -->
+        <div class="space-y-4">
+          <div class="card overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50">
+              <h2 class="font-bold text-sm text-slate-700">Artículos (${t.items.length})</h2>
+              <button id="btn-vaciar" class="text-xs font-semibold text-slate-400 hover:text-red-600 transition">Vaciar carrito</button>
+            </div>
+
+            <ul class="divide-y divide-slate-100">
+              ${t.items.map(i => `
+                <li class="p-4 sm:p-5 flex gap-4">
+                  <a href="producto.html?id=${i.id}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
+                    <img src="${i.imagen}" alt="${fmt.esc(i.nombre)}" loading="lazy" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+                  </a>
+
+                  <div class="flex-1 min-w-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">${i.producto.marca}</span>
+                    <h3 class="font-semibold text-sm text-slate-800 leading-snug mt-0.5">
+                      <a href="producto.html?id=${i.id}" class="hover:text-emerald-600 transition">${fmt.esc(i.nombre)}</a>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">SKU: ${i.producto.sku}</p>
+
+                    ${i.producto.stock <= 5 ? `<p class="text-[11px] font-semibold text-amber-600 mt-1">Solo quedan ${i.producto.stock} unidades</p>` : ''}
+
+                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                      <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                        <button class="stepper-btn !w-8 !h-8 !border-0 !rounded-none" data-qty-menos="${i.id}" aria-label="Disminuir">${ICONS.minus.replace('w-4 h-4','w-3.5 h-3.5')}</button>
+                        <input type="number" class="w-11 h-8 text-center text-xs font-bold border-x border-slate-200 outline-none" value="${i.cantidad}" min="1" max="${i.producto.stock}" data-qty-input="${i.id}" aria-label="Cantidad">
+                        <button class="stepper-btn !w-8 !h-8 !border-0 !rounded-none" data-qty-mas="${i.id}" aria-label="Aumentar">${ICONS.plus.replace('w-4 h-4','w-3.5 h-3.5')}</button>
+                      </div>
+                      <button class="text-xs font-semibold text-slate-400 hover:text-red-600 transition flex items-center gap-1.5" data-quitar="${i.id}">
+                        ${ICONS.trash.replace('w-5 h-5','w-4 h-4')} Eliminar
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="text-right shrink-0">
+                    ${i.producto.precioAntes ? `<span class="block text-[11px] text-slate-400 line-through">${fmt.precio(i.producto.precioAntes * i.cantidad)}</span>` : ''}
+                    <span class="block font-display text-lg font-bold text-slate-900">${fmt.precio(i.subtotal)}</span>
+                    <span class="block text-[11px] text-slate-400">${fmt.precio(i.producto.precio)} c/u</span>
+                  </div>
+                </li>`).join('')}
+            </ul>
+          </div>
+
+          <!-- Cupón -->
+          <div class="card card-pad">
+            <h2 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
+              <span class="text-emerald-600">${ICONS.gift}</span> ¿Tienes un cupón de descuento?
+            </h2>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="input-cupon" class="field font-mono uppercase" placeholder="PROSTICK10" value="${t.cupon ? t.cupon.codigo : ''}">
+              <button id="btn-aplicar-cupon" class="btn-dark btn-sm sm:h-11 sm:px-6 shrink-0">Aplicar</button>
+              ${t.cupon ? `<button id="btn-quitar-cupon" class="btn-ghost btn-sm sm:h-11 shrink-0">Quitar</button>` : ''}
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">Cupones disponibles: PROSTICK10 · AUTOBRIL15 · BIENVENIDO · ENVIOGRATIS</p>
+          </div>
+
+          <!-- methods -->
+          <div class="card card-pad">
+            <h2 class="font-bold text-sm text-slate-800 mb-4">formas de pago aceptadas</h2>
+            <div class="flex flex-wrap gap-2">
+              ${['VISA','MASTERCARD','AMEX','WEBPAY','TRANSFERENCIA','EFECTIVO'].map(p => `<span class="px-3 py-1.5 bg-slate-100 rounded-lg text-[11px] font-bold tracking-wide text-slate-600">${p}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== RESUMEN ==== -->
+        <aside class="lg:sticky lg:top-32 space-y-4">
+          <div class="card card-pad">
+            <h2 class="font-bold text-lg text-slate-800 mb-4">Resumen del pedido</h2>
+
+            <dl class="space-y-3 text-sm">
+              <div class="flex justify-between">
+                <dt class="text-slate-500">Subtotal</dt>
+                <dd class="font-semibold text-slate-800">${fmt.precio(t.subtotal)}</dd>
+              </div>
+              ${t.descuento > 0 ? `
+              <div class="flex justify-between text-emerald-600">
+                <dt>Descuento ${t.cupon ? `(${t.cupon.codigo})` : ''}</dt>
+                <dd class="font-semibold">-${fmt.precio(t.descuento)}</dd>
+              </div>` : ''}
+              <div class="flex justify-between">
+                <dt class="text-slate-500">Envío</dt>
+                <dd class="font-semibold ${t.envio === 0 ? 'text-emerald-600' : 'text-slate-800'}">
+                  ${t.envio === 0 ? 'Gratis' : fmt.precio(t.envio)}
+                </dd>
+              </div>
+            </dl>
+
+            ${t.subtotal < 50000 && t.envio > 0 ? `
+              <div class="mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+                <p class="text-xs text-emerald-800">
+                  Agrega <b>${fmt.precio(50000 - t.subtotal)}</b> más y obtienes <b>envío gratis</b>.
+                </p>
+                <div class="mt-2 h-1.5 rounded-full bg-emerald-100 overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${Math.min(100, t.subtotal / 50000 * 100)}%"></div>
+                </div>
+              </div>` : `
+              <div class="mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center gap-2 text-xs text-emerald-800 font-medium">
+                <span class="text-emerald-600">${ICONS.check.replace('w-5 h-5','w-4 h-4')}</span> ¡Tienes envío gratis!
+              </div>`}
+
+            <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-baseline">
+              <span class="font-bold text-slate-800">Total</span>
+              <span class="font-display text-3xl font-bold text-slate-900">${fmt.precio(t.total)}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 text-right">IVA incluido</p>
+
+            <a href="checkout.html" class="btn-primary w-full mt-5 btn-lg">
+              Ir a pagar ${ICONS.arrowRight}
+            </a>
+            <a href="productos.html" class="btn-ghost btn-sm w-full mt-2">Seguir comprando</a>
+          </div>
+
+          <div class="card card-pad">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">¿Necesitas ayuda?</h3>
+            <p class="text-xs text-slate-500 leading-relaxed mb-3">
+              Nuestro equipo de asesoría técnica puede ayudarte a confirmar que elegiste
+              los productos correctos para tu trabajo.
+            </p>
+            <a href="contacto.html" class="btn-outline btn-sm w-full">Contactar a un asesor</a>
+          </div>
+        </aside>
+      </div>`;
+
+    engancharEventos();
+  }
+
+  function engancharEventos() {
+    // Cantidad
+    document.querySelectorAll('[data-qty-mas]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.qtyMas;
+      const input = document.querySelector(`[data-qty-input="${id}"]`);
+      const res = Store.updateQty(id, (+input.value) + 1);
+      if (!res.ok && res.msg) toast(res.msg, 'warn');
+      render();
+    }));
+    document.querySelectorAll('[data-qty-menos]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.qtyMenos;
+      const input = document.querySelector(`[data-qty-input="${id}"]`);
+      Store.updateQty(id, (+input.value) - 1);
+      render();
+    }));
+    document.querySelectorAll('[data-qty-input]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const res = Store.updateQty(inp.dataset.qtyInput, parseInt(inp.value) || 1);
+        if (!res.ok && res.msg) toast(res.msg, 'warn');
+        render();
+      });
+    });
+
+    // Eliminar
+    document.querySelectorAll('[data-quitar]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.quitar;
+      const p = window.DATA.PRODUCTOS.find(x => x.id === id);
+      Store.removeItem(id);
+      toast(`"${p ? p.nombre : 'Producto'}" eliminado del carrito`, 'info');
+      render();
+    }));
+
+    // Vaciar
+    document.getElementById('btn-vaciar')?.addEventListener('click', () => {
+      if (confirm('¿Vaciar completamente el carrito?')) {
+        Store.clearCart();
+        toast('Carrito vacío', 'info');
+        render();
+      }
+    });
+
+    // Cupón
+    document.getElementById('btn-aplicar-cupon')?.addEventListener('click', () => {
+      const code = document.getElementById('input-cupon').value;
+      const res = Store.applyCoupon(code);
+      toast(res.msg, res.ok ? 'ok' : 'error');
+      if (res.ok) render();
+    });
+    document.getElementById('btn-quitar-cupon')?.addEventListener('click', () => {
+      Store.removeCoupon();
+      toast('Cupón removido', 'info');
+      render();
+    });
+  }
+
+  render();
+});
+</script>
+</body>
+</html>

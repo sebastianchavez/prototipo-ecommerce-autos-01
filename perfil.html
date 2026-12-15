@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi perfil | Autobril</title>
+<meta name="description" content="Revisa tu historial de pedidos, tus reseñas y tus datos de cuenta en Autobril.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen py-8 lg:py-12">
+  <div class="container-page">
+    <div id="contenido-perfil"></div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome('productos');
+  const cont = document.getElementById('contenido-perfil');
+  const D = window.DATA;
+
+  if (!Store.isLoggedIn()) {
+    cont.innerHTML = `
+      <div class="card py-20 px-6 text-center max-w-lg mx-auto">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-100 text-slate-300 flex items-center justify-center mb-5" id="ic-user"></div>
+        <h1 class="font-display text-3xl text-slate-800">Inicia sesión para ver tu perfil</h1>
+        <p class="text-slate-500 mt-2 mb-7">
+          Accede a tu historial de pedidos, tus reseñas publicadas y tus direcciones guardadas.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <a href="login.html?redirect=perfil.html" class="btn-primary">Iniciar sesión</a>
+          <a href="registro.html?redirect=perfil.html" class="btn-outline">Crear cuenta</a>
+        </div>
+        <div class="mt-8 pt-6 border-t border-slate-100">
+          <p class="text-xs text-slate-400 mb-2">¿Solo quieres mirar? Usa la cuenta de demostración</p>
+          <button id="btn-demo" class="btn-ghost btn-sm font-mono">demo@autobril.cl / demo1234</button>
+        </div>
+      </div>`;
+    document.getElementById('ic-user').innerHTML = ICONS.user;
+    document.getElementById('btn-demo').addEventListener('click', () => {
+      const r = Store.login({ email: 'demo@autobril.cl', password: 'demo1234' });
+      toast(r.msg, r.ok ? 'ok' : 'error');
+      if (r.ok) setTimeout(() => location.reload(), 600);
+    });
+    return;
+  }
+
+  const usuario = Store.getUser();
+  const pedidos = Store.getOrders();
+  const misResenas = Store.getAllReviews().filter(r => r.usuario === usuario.email);
+  const direcciones = Store.getAddresses();
+  const wishes = Store.getWishlist().map(id => D.PRODUCTOS.find(p => p.id === id)).filter(Boolean);
+
+  const totalGastado = pedidos.reduce((s, o) => s + (o.total || 0), 0);
+
+  const TABS = [
+    { id: 'resumen', t: 'Resumen', icon: 'user' },
+    { id: 'pedidos', t: 'Pedidos', icon: 'truck' },
+    { id: 'resenas', t: 'Mis reseñas', icon: 'star' },
+    { id: 'direcciones', t: 'Direcciones', icon: 'pin' },
+    { id: 'seguridad', t: 'Seguridad', icon: 'lock' }
+  ];
+
+  const tabInicial = location.hash === '#pedidos' ? 'pedidos' : 'resumen';
+
+  cont.innerHTML = `
+    <!-- ======================================== ENCABEZADO ====== -->
+    <div class="card overflow-hidden mb-6">
+      <div class="h-28 lg:h-36 bg-gradient-to-r from-navy-800 via-navy-700 to-emerald-700"></div>
+      <div class="px-6 lg:px-8 pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end gap-4 -mt-12 sm:-mt-14">
+          <div class="w-24 h-24 rounded-2xl bg-white shadow-lg border-4 border-white flex items-center justify-center font-display text-3xl font-bold text-emerald-600 shrink-0">
+            ${fmt.iniciales(usuario.nombre)}
+          </div>
+          <div class="flex-1 min-w-0 sm:pb-1">
+            <h1 class="font-display text-3xl lg:text-4xl font-bold text-slate-900">${fmt.esc(usuario.nombre)}</h1>
+            <p class="text-sm text-slate-500 flex items-center gap-2 mt-0.5">
+              <span class="text-slate-400">${ICONS.mail.replace('w-4 h-4','w-4 h-4')}</span> ${fmt.esc(usuario.email)}
+            </p>
+          </div>
+          <button id="btn-logout" class="btn-ghost btn-sm shrink-0">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="border-t border-slate-100 overflow-x-auto no-scrollbar">
+        <div class="flex gap-1 px-4 lg:px-6 min-w-max" role="tablist">
+          ${TABS.map(t => `
+            <button data-tab-perfil="${t.id}" class="px-4 py-3.5 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
+              (t.id === tabInicial) ? 'border-emerald-500 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-800'}">
+              <span class="text-current">${ICONS[t.icon].replace('w-6 h-6', 'w-4 h-4')}</span> ${t.t}
+            </button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================== PANELES ========== -->
+    <div id="panel-resumen" class="perfil-panel ${tabInicial === 'resumen' ? '' : 'hidden'}">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        ${[
+          { t: 'Pedidos realizados', v: pedidos.length, i: 'truck', tone: 'text-emerald-600 bg-emerald-50' },
+          { t: 'Total gastado', v: fmt.precio(totalGastado), i: 'gift', tone: 'text-blue-600 bg-blue-50' },
+          { t: 'Reseñas publicadas', v: misResenas.length, i: 'star', tone: 'text-amber-600 bg-amber-50' },
+          { t: 'Direcciones guardadas', v: direcciones.length, i: 'pin', tone: 'text-purple-600 bg-purple-50' }
+        ].map(s => `
+          <div class="card card-pad">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">${s.t}</p>
+                <p class="font-display text-3xl font-bold text-slate-900 mt-1">${s.v}</p>
+              </div>
+              <span class="w-11 h-11 rounded-xl ${s.tone} flex items-center justify-center shrink-0">${ICONS[s.i].replace('w-6 h-6','w-5 h-5')}</span>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="card card-pad">
+          <h2 class="font-bold text-slate-800 mb-4">Últimos pedidos</h2>
+          ${pedidos.length ? `
+            <ul class="space-y-3">
+              ${pedidos.slice(0, 4).map(o => `
+                <li class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-emerald-300 transition">
+                  <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">${ICONS.truck.replace('w-6 h-6','w-5 h-5')}</div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-mono text-sm font-semibold text-slate-800">${o.id}</p>
+                    <p class="text-xs text-slate-500">${fmt.fechaCorta(o.fecha)} · ${o.items.length} producto${o.items.length === 1 ? '' : 's'}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="font-bold text-sm text-slate-800">${fmt.precio(o.total)}</p>
+                    <p class="text-[11px] text-slate-400">${o.estado}</p>
+                  </div>
+                </li>`).join('')}
+            </ul>
+            <button class="btn-ghost btn-sm w-full mt-4" data-ir-tab="pedidos">Ver historial completo</button>` : `
+            <p class="text-sm text-slate-500 text-center py-8">Todavía no tienes pedidos realizados.</p>
+            <a href="productos.html" class="btn-primary btn-sm w-full">Ir a comprar</a>`}
+        </div>
+
+        <div class="card card-pad">
+          <h2 class="font-bold text-slate-800 mb-4">Tus datos</h2>
+          <form id="form-perfil" class="space-y-4">
+            <div>
+              <label class="label" for="p-nombre">Nombre completo</label>
+              <input type="text" id="p-nombre" class="field" value="${fmt.esc(usuario.nombre)}">
+            </div>
+            <div>
+              <label class="label" for="p-email">Correo electrónico</label>
+              <input type="email" id="p-email" class="field" value="${fmt.esc(usuario.email)}" disabled>
+              <p class="text-[11px] text-slate-400 mt-1">El correo no se puede modificar por seguridad.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="label" for="p-telefono">Teléfono</label>
+                <input type="tel" id="p-telefono" class="field" value="${fmt.esc(usuario.telefono || '')}" placeholder="+56 9 1234 5678">
+              </div>
+              <div>
+                <label class="label" for="p-rut">RUT</label>
+                <input type="text" id="p-rut" class="field" value="${fmt.esc(usuario.rut || '')}" placeholder="12.345.678-5">
+              </div>
+            </div>
+            <button type="submit" class="btn-dark w-full">Guardar cambios</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================== PEDIDOS =========== -->
+    <div id="panel-pedidos" class="perfil-panel ${tabInicial === 'pedidos' ? '' : 'hidden'}">
+      <div class="card overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-bold text-slate-800">Historial de pedidos</h2>
+          <span class="badge-slate">${pedidos.length} pedido${pedidos.length === 1 ? '' : 's'}</span>
+        </div>
+        ${pedidos.length ? `
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[720px] text-sm">
+            <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="text-left font-bold px-5 py-3">Orden</th>
+                <th class="text-left font-bold px-5 py-3">Fecha</th>
+                <th class="text-left font-bold px-5 py-3">Productos</th>
+                <th class="text-left font-bold px-5 py-3">Estado</th>
+                <th class="text-right font-bold px-5 py-3">Total</th>
+                <th class="text-right font-bold px-5 py-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${pedidos.map(o => `
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="px-5 py-4 font-mono font-semibold text-slate-800">${o.id}</td>
+                  <td class="px-5 py-4 text-slate-500">${fmt.fechaCorta(o.fecha)}</td>
+                  <td class="px-5 py-4">
+                    <div class="flex -space-x-2">
+                      ${o.items.slice(0, 3).map(i => `
+                        <img src="${i.imagen}" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border-2 border-white bg-slate-100" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+                      `).join('')}
+                      ${o.items.length > 3 ? `<span class="w-9 h-9 rounded-lg bg-slate-100 border-2 border-white flex items-center justify-center text-[10px] font-bold text-slate-500">+${o.items.length - 3}</span>` : ''}
+                    </div>
+                  </td>
+                  <td class="px-5 py-4">
+                    <span class="badge ${
+                      o.estado === 'Pagado' ? 'bg-emerald-100 text-emerald-700' :
+                      o.estado === 'Entregado' ? 'bg-slate-100 text-slate-700' :
+                      o.estado === 'Pendiente de pago' ? 'bg-amber-100 text-amber-700' :
+                      o.estado === 'Cancelado' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-700'} !text-[11px]">${o.estado}</span>
+                  </td>
+                  <td class="px-5 py-4 text-right font-bold text-slate-800">${fmt.precio(o.total)}</td>
+                  <td class="px-5 py-4 text-right">
+                    <a href="pedido.html?id=${o.id}" class="btn-outline btn-sm">Ver detalle</a>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : `
+        <div class="py-16 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-300 flex items-center justify-center mb-4" id="ic-vacio"></div>
+          <p class="font-semibold text-slate-700">No tienes pedidos todavía</p>
+          <p class="text-sm text-slate-500 mt-1 mb-5">Cuando realizes tu primera compra aparecerá aquí.</p>
+          <a href="productos.html" class="btn-primary">Explorar catálogo</a>
+        </div>`}
+      </div>
+    </div>
+
+    <!-- ======================================== RESEÑAS =========== -->
+    <div id="panel-resenas" class="perfil-panel ${tabInicial === 'resenas' ? '' : 'hidden'}">
+      <div class="card overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-bold text-slate-800">Mis reseñas</h2>
+          <a href="productos.html" class="btn-outline btn-sm">Escribir nueva reseña</a>
+        </div>
+        ${misResenas.length ? `
+        <ul class="divide-y divide-slate-100">
+          ${misResenas.map(r => {
+            const p = D.PRODUCTOS.find(x => x.id === r.productoId);
+            return `
+              <li class="p-5">
+                <div class="flex gap-4">
+                  ${p ? `<img src="${p.imagen}" alt="" loading="lazy" class="w-16 h-16 rounded-xl object-cover bg-slate-100 shrink-0 border border-slate-100" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">` : ''}
+                  <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${starsHTML(r.rating, 'w-3.5 h-3.5')}
+                      <span class="text-[11px] text-slate-400">${fmt.fecha(r.fecha)}</span>
+                    </div>
+                    <p class="font-semibold text-sm text-slate-800 mt-1.5">${fmt.esc(r.titulo || 'Sin título')}</p>
+                    <p class="text-sm text-slate-600 mt-1 leading-relaxed">${fmt.esc(r.texto)}</p>
+                    <a href="producto.html?id=${r.productoId}" class="inline-block mt-2 text-xs font-semibold text-emerald-600 hover:underline">
+                      Ver producto${p ? ': ' + fmt.esc(p.nombre) : ''} →'
+                    </a>
+                  </div>
+                </div>
+              </li>`;
+          }).join('')}
+        </ul>` : `
+        <div class="py-16 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-300 flex items-center justify-center mb-4" id="ic-star"></div>
+          <p class="font-semibold text-slate-700">Aún no has escrito reseñas</p>
+          <p class="text-sm text-slate-500 mt-1 mb-5">Cuéntale a otros clientes cómo te fue con tu compra.</p>
+          <a href="productos.html" class="btn-primary">Ver productos</a>
+        </div>`}
+      </div>
+    </div>
+
+    <!-- ======================================== DIRECCIONES ======== -->
+    <div id="panel-direcciones" class="perfil-panel ${tabInicial === 'direcciones' ? '' : 'hidden'}">
+      <div class="grid lg:grid-cols-[1fr_360px] gap-5 items-start">
+        <div class="card overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100">
+            <h2 class="font-bold text-slate-800">Mis direcciones</h2>
+          </div>
+          ${direcciones.length ? `
+          <ul class="divide-y divide-slate-100">
+            ${direcciones.map(d => `
+              <li class="p-5 flex items-start gap-3">
+                <span class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">${ICONS.pin}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <p class="font-semibold text-sm text-slate-800">${fmt.esc(d.nombre || 'Dirección')}</p>
+                    ${d.principal ? '<span class="badge-emerald !text-[10px] !px-2 !py-0.5">Principal</span>' : ''}
+                  </div>
+                  <address class="not-italic text-sm text-slate-500 mt-1 leading-relaxed">
+                    ${fmt.esc(d.receptor || '')}<br>
+                    ${fmt.esc(d.direccion)} ${fmt.esc(d.numero || '')}${d.depto ? ', ' + fmt.esc(d.depto) : ''}<br>
+                    ${fmt.esc(d.comuna)}, ${fmt.esc(d.region)}<br>
+                    ${d.referencia ? 'Ref: ' + fmt.esc(d.referencia) : ''}
+                  </address>
+                </div>
+                <button data-eliminar-dir="${d.id}" class="text-slate-300 hover:text-red-500 transition shrink-0" aria-label="Eliminar dirección">
+                  ${ICONS.trash}
+                </button>
+              </li>`).join('')}
+          </ul>` : `
+          <div class="py-14 text-center">
+            <p class="text-sm text-slate-500">No tienes direcciones guardadas.</p>
+          </div>`}
+        </div>
+
+        <div class="card card-pad">
+          <h3 class="font-bold text-slate-800 mb-4">Agregar dirección</h3>
+          <form id="form-direccion" class="space-y-3.5">
+            <div>
+              <label class="label" for="d-nombre">Nombre</label>
+              <input type="text" id="d-nombre" class="field" placeholder="Casa, Oficina...">
+            </div>
+            <div>
+              <label class="label" for="d-receptor">Receptor</label>
+              <input type="text" id="d-receptor" class="field" placeholder="Nombre completo">
+            </div>
+            <div>
+              <label class="label" for="d-telefono">Teléfono</label>
+              <input type="tel" id="d-telefono" class="field" placeholder="+56 9 1234 5678">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="label" for="d-region">Región</label>
+                <select id="d-region" class="field">${D.REGIONES.map(r => `<option>${r}</option>`).join('')}</select>
+              </div>
+              <div>
+                <label class="label" for="d-comuna">Comuna</label>
+                <input type="text" id="d-comuna" class="field" list="dl-comunas">
+                <datalist id="dl-comunas">${D.COMUNAS_RM.map(c => `<option value="${c}">`).join('')}</datalist>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="col-span-2">
+                <label class="label" for="d-direccion">Dirección</label>
+                <input type="text" id="d-direccion" class="field" placeholder="Calle y número">
+              </div>
+              <div>
+                <label class="label" for="d-numero">N°</label>
+                <input type="text" id="d-numero" class="field" placeholder="123">
+              </div>
+            </div>
+            <div>
+              <label class="label" for="d-referencia">Referencia</label>
+              <input type="text" id="d-referencia" class="field" placeholder="Timbre, portón...">
+            </div>
+            <button type="submit" class="btn-dark w-full">Guardar dirección</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================== SEGURIDAD ========== -->
+    <div id="panel-seguridad" class="perfil-panel ${tabInicial === 'seguridad' ? '' : 'hidden'}">
+      <div class="card card-pad max-w-lg">
+        <h2 class="font-bold text-slate-800 mb-1">Cambiar contraseña</h2>
+        <p class="text-sm text-slate-500 mb-5">Usa al menos 8 caracteres, con letras y números.</p>
+        <form id="form-password" class="space-y-4">
+          <div>
+            <label class="label" for="pw-actual">Contraseña actual *</label>
+            <input type="password" id="pw-actual" class="field" placeholder="Contraseña actual">
+          </div>
+          <div>
+            <label class="label" for="pw-nueva">Nueva contraseña *</label>
+            <input type="password" id="pw-nueva" class="field" placeholder="Nueva contraseña">
+            <div class="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="pw-medidor" class="h-full w-0 bg-red-500 transition-all duration-300"></div>
+            </div>
+            <p id="pw-texto" class="text-[11px] text-slate-400 mt-1">Fuerza de la contraseña</p>
+          </div>
+          <div>
+            <label class="label" for="pw-confirm">Confirmar nueva contraseña *</label>
+            <input type="password" id="pw-confirm" class="field" placeholder="Confirmar contraseña">
+          </div>
+          <button type="submit" class="btn-dark w-full">Actualizar contraseña</button>
+        </form>
+      </div>
+    </div>`;
+
+  /* ---------------------------------------------------------- LOGOUT --- */
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    Store.logout();
+    toast('Sesión cerrada', 'info');
+    setTimeout(() => location.href = 'index.html', 500);
+  });
+
+  /* ------------------------------------------------------------ TABS --- */
+  const cambiarTab = (id) => {
+    document.querySelectorAll('.perfil-panel').forEach(p => p.classList.add('hidden'));
+    const panel = document.getElementById('panel-' + id);
+    if (panel) panel.classList.remove('hidden');
+    document.querySelectorAll('[data-tab-perfil]').forEach(b => {
+      const activo = b.dataset.tabPerfil === id;
+      b.classList.toggle('border-emerald-500', activo);
+      b.classList.toggle('text-emerald-700', activo);
+      b.classList.toggle('border-transparent', !activo);
+      b.classList.toggle('text-slate-500', !activo);
+    });
+    history.replaceState(null, '', '#' + id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  document.querySelectorAll('[data-tab-perfil]').forEach(b => {
+    b.addEventListener('click', () => cambiarTab(b.dataset.tabPerfil));
+  });
+  document.querySelectorAll('[data-ir-tab]').forEach(b => {
+    b.addEventListener('click', () => cambiarTab(b.dataset.irTab));
+  });
+
+  /* ------------------------------------------------- FORM PERFIL ------ */
+  document.getElementById('form-perfil')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const datos = {
+      nombre: document.getElementById('p-nombre').value.trim(),
+      telefono: document.getElementById('p-telefono').value.trim(),
+      rut: document.getElementById('p-rut').value.trim()
+    };
+    if (datos.nombre.length < 3) { toast('Ingresa un nombre válido', 'error'); return; }
+    const r = Store.updateUser(datos);
+    toast(r.msg, r.ok ? 'ok' : 'error');
+    if (r.ok) setTimeout(() => location.reload(), 700);
+  });
+
+  /* ---------------------------------------------- FORM DIRECCIÓN ----- */
+  document.getElementById('form-direccion')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const dir = {
+      nombre: document.getElementById('d-nombre').value.trim() || 'Dirección',
+      receptor: document.getElementById('d-receptor').value.trim() || usuario.nombre,
+      telefono: document.getElementById('d-telefono').value.trim() || usuario.telefono,
+      region: document.getElementById('d-region').value,
+      comuna: document.getElementById('d-comuna').value.trim(),
+      direccion: document.getElementById('d-direccion').value.trim(),
+      numero: document.getElementById('d-numero').value.trim(),
+      referencia: document.getElementById('d-referencia').value.trim()
+    };
+    if (dir.direccion.length < 5) { toast('Ingresa una dirección válida', 'error'); return; }
+    const r = Store.saveAddress(dir);
+    toast(r.msg, r.ok ? 'ok' : 'error');
+    if (r.ok) setTimeout(() => location.reload(), 700);
+  });
+
+  document.querySelectorAll('[data-eliminar-dir]').forEach(b => {
+    b.addEventListener('click', () => {
+      if (!confirm('¿Eliminar esta dirección?')) return;
+      Store.removeAddress(b.dataset.eliminarDir);
+      toast('Dirección eliminada', 'info');
+      setTimeout(() => location.reload(), 500);
+    });
+  });
+
+  /* ------------------------------------------------ FORM PASSWORD ----- */
+  const pwNueva = document.getElementById('pw-nueva');
+  pwNueva?.addEventListener('input', () => {
+    const v = pwNueva.value;
+    let fuerza = 0;
+    if (v.length >= 8) fuerza++;
+    if (/[A-Z]/.test(v)) fuerza++;
+    if (/[0-9]/.test(v)) fuerza++;
+    if (/[^A-Za-z0-9]/.test(v)) fuerza++;
+    const med = document.getElementById('pw-medidor');
+    const txt = document.getElementById('pw-texto');
+    const pct = (fuerza / 4) * 100;
+    med.style.width = pct + '%';
+    const colores = ['bg-red-500', 'bg-red-400', 'bg-amber-500', 'bg-emerald-500'];
+    const textos = ['Muy débil', 'Débil', 'Aceptable', 'Buena', 'Excelente'];
+    med.className = 'h-full transition-all duration-300 ' + (colores[Math.max(0, fuerza - 1)] || 'bg-slate-300');
+    txt.textContent = v ? 'Fuerza: ' + (textos[Math.max(0, fuerza - 1)] || 'Muy débil') : 'Fuerza de la contraseña';
+    txt.className = 'text-[11px] mt-1 ' + (fuerza >= 3 ? 'text-emerald-600 font-semibold' : 'text-slate-400');
+  });
+
+  document.getElementById('form-password')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const actual = document.getElementById('pw-actual').value;
+    const nueva = document.getElementById('pw-nueva').value;
+    const conf = document.getElementById('pw-confirm').value;
+    if (nueva.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', 'error'); return; }
+    if (nueva !== conf) { toast('Las contraseñas no coinciden', 'error'); return; }
+    const r = Store.changePassword(actual, nueva);
+    toast(r.msg, r.ok ? 'ok' : 'error');
+    if (r.ok) e.target.reset();
+  });
+
+  const iv = document.getElementById('ic-vacio');
+  if (iv) iv.innerHTML = ICONS.truck.replace('w-6 h-6', 'w-7 h-7');
+  const is = document.getElementById('ic-star');
+  if (is) is.innerHTML = ICONS.starOutline.replace('w-5 h-5', 'w-7 h-7');
+});
+</script>
+</body>
+</html>

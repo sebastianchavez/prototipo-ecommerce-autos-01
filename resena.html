@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escribir reseña | Autobril</title>
+<meta name="description" content="Cuéntanos tu experiencia con el producto y ayuda a otros clientes a decidir.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen py-8 lg:py-12">
+  <div class="container-page max-w-3xl">
+    <div id="contenido-resena"></div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/reviews.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome('productos');
+  const cont = document.getElementById('contenido-resena');
+  const D = window.DATA;
+  const productoId = getParam('producto');
+  const producto = D.PRODUCTOS.find(p => p.id === productoId);
+
+  if (!producto) {
+    cont.innerHTML = `
+      <div class="card py-16 px-6 text-center">
+        <h1 class="font-display text-3xl text-slate-800">Producto no encontrado</h1>
+        <p class="text-slate-500 mt-2 mb-6">No podemos escribir una reseña sobre este producto.</p>
+        <a href="productos.html" class="btn-dark">Ir al catálogo</a>
+      </div>`;
+    return;
+  }
+
+  const usuario = Store.getUser();
+  const misPedidos = Store.getOrders().filter(o => o.items.some(i => i.id === producto.id));
+
+  cont.innerHTML = `
+    <a href="producto.html?id=${producto.id}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-emerald-600 transition mb-5">
+      <span id="ic-back"></span> Volver al producto
+    </a>
+
+    <div class="card overflow-hidden">
+      <!-- Producto -->
+      <div class="p-6 border-b border-slate-100 flex gap-4 bg-slate-50">
+        <img src="${producto.imagen}" alt="${fmt.esc(producto.nombre)}" class="w-20 h-20 rounded-xl object-cover bg-white border border-slate-200 shrink-0" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">${producto.marca}</p>
+          <h1 class="font-semibold text-slate-800 leading-snug mt-0.5">${fmt.esc(producto.nombre)}</h1>
+          <p class="text-sm text-slate-500 mt-1">${fmt.precio(producto.precio)}</p>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="p-6 lg:p-8">
+        <h2 class="font-display text-3xl font-bold text-slate-900 mb-1">Escribe tu reseña</h2>
+        <p class="text-sm text-slate-500 mb-7">Comparte tu experiencia para ayudar a otros clientes de taller.</p>
+
+        <form id="form-resena" novalidate>
+          <!-- Estrellas -->
+          <div class="mb-7">
+            <label class="label">¿Cómo evaluarías este producto? *</label>
+            <div class="flex items-center gap-4 flex-wrap">
+              <div id="estrellas" class="flex items-center gap-1" role="radiogroup" aria-label="Puntuación"></div>
+              <span id="texto-valoracion" class="text-sm text-slate-400">Selecciona una puntuación</span>
+            </div>
+            <input type="hidden" id="rating" value="0">
+            <p class="field-error" id="rating-error">Selecciona una puntuación del 1 al 5</p>
+          </div>
+
+          <!-- Título -->
+          <div class="mb-5">
+            <label class="label" for="titulo">Título de tu reseña *</label>
+            <input type="text" id="titulo" class="field" maxlength="80" placeholder="Resume tu experiencia en una frase">
+            <p class="field-error" id="titulo-error">Escribe un título para tu reseña</p>
+          </div>
+
+          <!-- Texto -->
+          <div class="mb-5">
+            <label class="label" for="texto">Tu opinión *</label>
+            <textarea id="texto" rows="6" class="field" maxlength="1000" placeholder="¿Cómo te fue con el producto? ¿Lo recomiendas para un trabajo de pintura? Cuéntanos detalles útiles: application, tiempo de secado, rendimiento..."></textarea>
+            <div class="flex justify-between mt-1.5">
+              <p class="field-error" id="texto-error">Escribe al menos 20 caracteres</p>
+              <span class="text-[11px] text-slate-400 ml-auto"><span id="contador-chars">0</span>/1000</span>
+            </div>
+          </div>
+
+          <!-- Pedido -->
+          ${misPedidos.length ? `
+          <div class="mb-5">
+            <label class="label" for="pedido">Pedido asociado</label>
+            <select id="pedido" class="field">
+              <option value="">Sin pedido asociado</option>
+              ${misPedidos.map(o => `<option value="${o.id}">${o.id} — ${fmt.fechaCorta(o.fecha)}</option>`).join('')}
+            </select>
+          </div>` : ''}
+
+          <!-- Nombre -->
+          <div class="mb-6">
+            <label class="label" for="autor">Tu nombre *</label>
+            <input type="text" id="autor" class="field" value="${usuario ? fmt.esc(usuario.nombre) : ''}" placeholder="Tu nombre">
+            <p class="field-error" id="autor-error">Ingresa tu nombre</p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="submit" class="btn-primary btn-lg">${ICONS.check} Publicar reseña</button>
+            <a href="producto.html?id=${producto.id}" class="btn-ghost btn-lg">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Reseñas existentes -->
+    <div class="card card-pad mt-6">
+      <h3 class="font-bold text-slate-800 mb-4">Opiniones de este producto</h3>
+      <div id="lista-resenas"></div>
+    </div>`;
+
+  document.getElementById('ic-back').innerHTML = ICONS.chevronLeft.replace('w-5 h-5', 'w-4 h-4');
+
+  // Selector de estrellas
+  initStarPicker('rating', 'estrellas', { textoId: 'texto-valoracion' });
+
+  // Contador de caracteres
+  const txt = document.getElementById('texto');
+  const contador = document.getElementById('contador-chars');
+  txt.addEventListener('input', () => { contador.textContent = txt.value.length; });
+
+  // Reseñas existentes
+  renderReviews('lista-resenas', producto.id);
+
+  // Envío
+  document.getElementById('form-resena').addEventListener('submit', (e) => {
+    e.preventDefault();
+    let ok = true;
+
+    const rating = parseInt(document.getElementById('rating').value) || 0;
+    const titulo = document.getElementById('titulo').value.trim();
+    const texto = txt.value.trim();
+    const autor = document.getElementById('autor').value.trim();
+
+    const marcar = (id, msg) => {
+      const campo = document.getElementById(id);
+      const err = document.getElementById(id + '-error');
+      if (campo) campo.classList.add('field-invalid');
+      if (err) { err.textContent = msg; err.classList.add('visible'); }
+    };
+    const limpiar = () => {
+      document.querySelectorAll('.field-invalid').forEach(c => c.classList.remove('field-invalid'));
+      document.querySelectorAll('.field-error').forEach(e => e.classList.remove('visible'));
+    };
+    limpiar();
+
+    if (!rating) { marcar('rating', 'Selecciona una puntuación del 1 al 5'); ok = false; }
+    if (titulo.length < 3) { marcar('titulo', 'Escribe un título para tu reseña'); ok = false; }
+    if (texto.length < 20) { marcar('texto', 'Escribe al menos 20 caracteres'); ok = false; }
+    if (autor.length < 2) { marcar('autor', 'Ingresa tu nombre'); ok = false; }
+
+    if (!ok) { toast('Revisa los campos marcados', 'error'); return; }
+
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.innerHTML = 'Publicando...';
+
+    setTimeout(() => {
+      Store.addReview(producto.id, { autor, rating, titulo, texto });
+      toast('¡Gracias! Tu reseña fue publicada', 'ok');
+      setTimeout(() => location.href = 'producto.html?id=' + producto.id + '#resenas', 900);
+    }, 900);
+  });
+});
+</script>
+</body>
+</html>

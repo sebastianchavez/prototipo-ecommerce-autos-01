@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo de productos | Autobril</title>
+<meta name="description" content="Explora nuestro catálogo completo de pintura automotriz, barnices 2K, pulimentos, lijas, adhesivos y herramientas de taller.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen">
+  <!-- Breadcrumb -->
+  <div class="bg-white border-b border-slate-100">
+    <div class="container-page py-4">
+      <nav class="flex items-center gap-2 text-xs text-slate-400" aria-label="Miga de pan">
+        <a href="index.html" class="hover:text-emerald-600 transition">Inicio</a>
+        <span>/</span>
+        <span class="text-slate-700 font-medium" id="crumb-actual">Productos</span>
+      </nav>
+    </div>
+  </div>
+
+  <div class="container-page py-8 lg:py-10">
+    <div class="mb-8">
+      <h1 class="font-display text-4xl lg:text-5xl font-bold text-slate-900" id="titulo-catalogo">Todos los productos</h1>
+      <p class="mt-1.5 text-slate-500 text-sm lg:text-base" id="subtitulo-catalogo">
+        <span id="contador-resultados">0</span> productos encontrados
+      </p>
+    </div>
+
+    <div class="grid lg:grid-cols-[280px_1fr] gap-6 lg:gap-8">
+      <!-- ================================================ FILTROS ==== -->
+      <aside id="panel-filtros" class="lg:sticky lg:top-32 lg:self-start">
+        <div class="lg:hidden flex items-center justify-between mb-3">
+          <button id="btn-abrir-filtros" class="btn-dark btn-sm w-full">
+            <span id="ic-filter"></span> Filtros <span id="chip-filtros-activos"></span>
+          </button>
+        </div>
+
+        <div id="filtros-contenido" class="hidden lg:block space-y-5">
+          <!-- Buscador -->
+          <div class="card card-pad !p-4">
+            <label class="label" for="f-buscar">Buscar</label>
+            <div class="input-group">
+              <span class="input-icon" id="ic-search"></span>
+              <input type="search" id="f-buscar" class="field" placeholder="Nombre o marca...">
+            </div>
+          </div>
+
+          <!-- Categorías -->
+          <div class="card card-pad !p-4">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Categoría</h3>
+            <div id="f-categorias" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Marca -->
+          <div class="card card-pad !p-4">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Marca</h3>
+            <div id="f-marcas" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Precio -->
+          <div class="card card-pad !p-4">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Precio</h3>
+            <div class="flex items-center gap-2 mb-3">
+              <input type="number" id="f-precio-min" class="field !h-9 !text-xs" placeholder="Mín" min="0">
+              <span class="text-slate-400">—</span>
+              <input type="number" id="f-precio-max" class="field !h-9 !text-xs" placeholder="Máx" min="0">
+            </div>
+            <input type="range" id="f-rango" class="w-full accent-emerald-600" min="0" max="200000" step="1000" value="200000">
+            <p class="text-xs text-slate-400 mt-1.5">Hasta <span id="f-rango-label" class="font-semibold text-slate-600">$200.000</span></p>
+          </div>
+
+          <!-- Rating -->
+          <div class="card card-pad !p-4">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Valoración</h3>
+            <div id="f-rating" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Disponibilidad -->
+          <div class="card card-pad !p-4">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Disponibilidad</h3>
+            <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" id="f-stock" class="w-4 h-4 rounded accent-emerald-600"> Solo con stock
+            </label>
+          </div>
+
+          <button id="btn-limpiar-filtros" class="btn-ghost btn-sm w-full">Limpiar filtros</button>
+        </div>
+      </aside>
+
+      <!-- ================================================= RESULTADOS === -->
+      <div>
+        <!-- Toolbar -->
+        <div class="card card-pad !p-3 mb-5 flex flex-wrap items-center gap-3 justify-between">
+          <p class="text-sm text-slate-500">
+            Mostrando <span id="r-mostrados" class="font-bold text-slate-800">0</span> de
+            <span id="r-total" class="font-bold text-slate-800">0</span> productos
+          </p>
+          <div class="flex items-center gap-2">
+            <label for="f-orden" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Ordenar</label>
+            <select id="f-orden" class="field !h-9 !w-auto !text-xs !py-0">
+              <option value="relevancia">Relevancia</option>
+              <option value="precio-asc">Precio: menor a mayor</option>
+              <option value="precio-desc">Precio: mayor a menor</option>
+              <option value="rating">Mejor valorados</option>
+              <option value="nuevo">Novedades</option>
+              <option value="descuento">Mayor descuento</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Chips de filtros activos -->
+        <div id="chips-activos" class="flex flex-wrap gap-2 mb-5"></div>
+
+        <!-- Grilla -->
+        <div id="grid-productos" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-5"></div>
+
+        <!-- Estado vacío -->
+        <div id="estado-vacio" class="hidden text-center py-20">
+          <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-300 mb-5" id="ic-vacio"></div>
+          <h3 class="font-display text-2xl text-slate-800">No encontramos productos</h3>
+          <p class="text-slate-500 mt-2 max-w-md mx-auto">
+            Prueba con otros términos de búsqueda o quita algunos filtros para ver más resultados.
+          </p>
+          <button id="btn-reset-vacio" class="btn-dark mt-6">Limpiar filtros</button>
+        </div>
+
+        <!-- Paginación -->
+        <nav id="paginacion" class="flex justify-center items-center gap-2 mt-10" aria-label="Paginación"></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome('productos');
+  const D = window.DATA;
+  const POR_PAGINA = 12;
+
+  const state = {
+    q: getParam('q') || '',
+    categorias: [],
+    marcas: [],
+    precioMin: null,
+    precioMax: null,
+    ratingMin: 0,
+    soloStock: false,
+    orden: getParam('orden') || 'relevancia',
+    oferta: getParam('oferta') === '1',
+    novedad: getParam('novedad') === '1',
+    pagina: 1
+  };
+
+  const catInicial = getParam('categoria');
+  if (catInicial) state.categorias = [catInicial];
+
+  /* --------------------------------------------------- FILTROS UI --- */
+  document.getElementById('f-categorias').innerHTML = D.CATEGORIAS.map(c => `
+    <label class="flex items-center gap-2.5 text-sm cursor-pointer group py-0.5">
+      <input type="checkbox" value="${c.id}" data-filtro="categoria" class="w-4 h-4 rounded accent-emerald-600 shrink-0">
+      <span class="text-slate-600 group-hover:text-slate-900 transition flex-1">${c.nombre}</span>
+      <span class="text-[11px] text-slate-400">${D.PRODUCTOS.filter(p => p.categoria === c.id).length}</span>
+    </label>`).join('');
+
+  document.getElementById('f-marcas').innerHTML = D.MARCAS.map(m => `
+    <label class="flex items-center gap-2.5 text-sm cursor-pointer group py-0.5">
+      <input type="checkbox" value="${m}" data-filtro="marca" class="w-4 h-4 rounded accent-emerald-600 shrink-0">
+      <span class="text-slate-600 group-hover:text-slate-900 transition flex-1">${m}</span>
+      <span class="text-[11px] text-slate-400">${D.PRODUCTOS.filter(p => p.marca === m).length}</span>
+    </label>`).join('');
+
+  document.getElementById('f-rating').innerHTML = [4, 3, 2].map(r => `
+    <label class="flex items-center gap-2.5 text-sm cursor-pointer group py-0.5">
+      <input type="radio" name="rating" value="${r}" class="w-4 h-4 accent-amber-500 shrink-0">
+      <span class="flex text-amber-400 text-xs">${ICONS.star.replace('w-5 h-5','w-3.5 h-3.5')}</span>
+      <span class="text-slate-600 group-hover:text-slate-900 transition">${r} estrellas o más</span>
+    </label>`).join('');
+
+  document.getElementById('ic-filter').innerHTML = ICONS.filter;
+  document.getElementById('ic-search').innerHTML = ICONS.search;
+  document.getElementById('ic-vacio').innerHTML = ICONS.search;
+
+  // Icono filtro móvil
+  const btnF = document.getElementById('btn-abrir-filtros');
+  btnF.querySelector('#ic-filter').innerHTML = ICONS.filter;
+
+  /* ------------------------------------------------------- FILTRAR --- */
+  function filtrar() {
+    let res = D.PRODUCTOS.slice();
+
+    if (state.oferta) res = res.filter(p => p.precioAntes && p.precio < p.precioAntes);
+    if (state.novedad) res = res.filter(p => p.esNuevo);
+    if (state.categorias.length) res = res.filter(p => state.categorias.includes(p.categoria));
+    if (state.marcas.length) res = res.filter(p => state.marcas.includes(p.marca));
+    if (state.q) {
+      const q = state.q.toLowerCase();
+      res = res.filter(p =>
+        p.nombre.toLowerCase().includes(q) ||
+        p.marca.toLowerCase().includes(q) ||
+        p.descripcion.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        (D.CATEGORIAS.find(c => c.id === p.categoria)?.nombre || '').toLowerCase().includes(q));
+    }
+    if (state.precioMin != null) res = res.filter(p => p.precio >= state.precioMin);
+    if (state.precioMax != null) res = res.filter(p => p.precio <= state.precioMax);
+    if (state.ratingMin) res = res.filter(p => p.rating >= state.ratingMin);
+    if (state.soloStock) res = res.filter(p => p.stock > 0);
+
+    switch (state.orden) {
+      case 'precio-asc': res.sort((a, b) => a.precio - b.precio); break;
+      case 'precio-desc': res.sort((a, b) => b.precio - a.precio); break;
+      case 'rating': res.sort((a, b) => b.rating - a.rating || b.numResenas - a.numResenas); break;
+      case 'nuevo': res.sort((a, b) => (b.esNuevo - a.esNuevo) || b.rating - a.rating); break;
+      case 'descuento': res.sort((a, b) => fmt.descuento(b) - fmt.descuento(a)); break;
+      default: res.sort((a, b) => (b.destacado - a.destacado) || b.rating - a.rating);
+    }
+    return res;
+  }
+
+  /* --------------------------------------------------------- CHIPS --- */
+  function renderChips() {
+    const chips = [];
+    state.categorias.forEach(c => chips.push({ tipo: 'categoria', val: c, txt: D.CATEGORIAS.find(x => x.id === c)?.nombre || c }));
+    state.marcas.forEach(m => chips.push({ tipo: 'marca', val: m, txt: m }));
+    if (state.ratingMin) chips.push({ tipo: 'rating', val: 0, txt: `${state.ratingMin}+ estrellas` });
+    if (state.soloStock) chips.push({ tipo: 'stock', val: false, txt: 'Solo con stock' });
+    if (state.precioMax != null && state.precioMax < 200000) chips.push({ tipo: 'precio', val: 0, txt: `Hasta ${fmt.precio(state.precioMax)}` });
+    if (state.oferta) chips.push({ tipo: 'oferta', val: false, txt: 'En oferta' });
+    if (state.novedad) chips.push({ tipo: 'novedad', val: false, txt: 'Novedades' });
+
+    const wrap = document.getElementById('chips-activos');
+    wrap.innerHTML = chips.map((c, i) => `
+      <button class="chip chip-active" data-chip="${i}">
+        ${fmt.esc(c.txt)} <span class="opacity-70">….</span>
+      </button>`).join('');
+
+    wrap.querySelectorAll('[data-chip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = chips[+btn.dataset.chip];
+        if (c.tipo === 'categoria') { state.categorias = state.categorias.filter(x => x !== c.val); }
+        else if (c.tipo === 'marca') { state.marcas = state.marcas.filter(x => x !== c.val); }
+        else if (c.tipo === 'rating') { state.ratingMin = 0; }
+        else if (c.tipo === 'stock') { state.soloStock = false; }
+        else if (c.tipo === 'precio') { state.precioMax = null; }
+        else if (c.tipo === 'oferta') { state.oferta = false; }
+        else if (c.tipo === 'novedad') { state.novedad = false; }
+        state.pagina = 1;
+        sincronizarInputs();
+        render();
+      });
+    });
+
+    const n = chips.length;
+    document.getElementById('chip-filtros-activos').innerHTML = n ? `<span class="bg-emerald-500 text-white rounded-full px-1.5 py-0.5 text-[10px]">${n}</span>` : '';
+  }
+
+  /* -------------------------------------------------------- RENDER --- */
+  function render() {
+    const res = filtrar();
+    const totalPaginas = Math.max(1, Math.ceil(res.length / POR_PAGINA));
+    if (state.pagina > totalPaginas) state.pagina = totalPaginas;
+    const inicio = (state.pagina - 1) * POR_PAGINA;
+    const visibles = res.slice(inicio, inicio + POR_PAGINA);
+
+    const grid = document.getElementById('grid-productos');
+    grid.innerHTML = visibles.map(p => `<div class="snap-item">${productCardHTML(p)}</div>`).join('');
+    grid.classList.toggle('hidden', res.length === 0);
+
+    document.getElementById('estado-vacio').classList.toggle('hidden', res.length !== 0);
+    document.getElementById('contador-resultados').textContent = res.length;
+    document.getElementById('r-mostrados').textContent = visibles.length;
+    document.getElementById('r-total').textContent = res.length;
+    document.getElementById('paginacion').innerHTML = res.length > POR_PAGINA ? paginacionHTML(state.pagina, totalPaginas) : '';
+
+    // Título dinámico
+    let titulo = 'Todos los productos';
+    let sub = 'Explora nuestro catálogo completo de productos para taller.';
+    if (state.oferta) { titulo = 'Ofertas'; sub = 'Productos con descuento directo vigente.'; }
+    else if (state.novedad) { titulo = 'Novedades'; sub = 'Lo último que llegó a nuestro catálogo.'; }
+    else if (state.categorias.length === 1) {
+      const c = D.CATEGORIAS.find(x => x.id === state.categorias[0]);
+      titulo = c ? c.nombre : 'Productos';
+      sub = c ? c.desc : '';
+    } else if (state.q) {
+      titulo = `Resultados para "${state.q}"`;
+      sub = `${res.length} producto${res.length === 1 ? '' : 's'} encontrado${res.length === 1 ? '' : 's'}.`;
+    }
+    document.getElementById('titulo-catalogo').textContent = titulo;
+    document.getElementById('subtitulo-catalogo').innerHTML = `<span id="contador-resultados">${res.length}</span> productos encontrados`;
+    document.getElementById('crumb-actual').textContent = titulo;
+
+    renderChips();
+    bindAddToCartButtons(grid);
+
+    document.querySelectorAll('#paginacion [data-pag]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.pagina = +b.dataset.pag;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function paginacionHTML(actual, total) {
+    let html = `<button class="btn-ghost btn-sm" data-pag="${actual - 1}" ${actual === 1 ? 'disabled' : ''}>Anterior</button>`;
+    const paginas = [];
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || Math.abs(i - actual) <= 1) paginas.push(i);
+      else if (paginas[paginas.length - 1] !== '...') paginas.push('...');
+    }
+    paginas.forEach(p => {
+      html += p === '...'
+        ? `<span class="px-2 text-slate-400">•</span>`
+        : `<button class="btn ${p === actual ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-emerald-500'} btn-sm min-w-[38px]" data-pag="${p}">${p}</button>`;
+    });
+    html += `<button class="btn-ghost btn-sm" data-pag="${actual + 1}" ${actual === total ? 'disabled' : ''}>Siguiente</button>`;
+    return html;
+  }
+
+  /* ------------------------------------------------------ SINCRONIZAR --- */
+  function sincronizarInputs() {
+    document.querySelectorAll('[data-filtro="categoria"]').forEach(cb => { cb.checked = state.categorias.includes(cb.value); });
+    document.querySelectorAll('[data-filtro="marca"]').forEach(cb => { cb.checked = state.marcas.includes(cb.value); });
+    document.querySelectorAll('input[name="rating"]').forEach(rb => { rb.checked = +rb.value === state.ratingMin; });
+    document.getElementById('f-buscar').value = state.q;
+    document.getElementById('f-stock').checked = state.soloStock;
+    document.getElementById('f-precio-min').value = state.precioMin ?? '';
+    document.getElementById('f-precio-max').value = state.precioMax ?? '';
+    document.getElementById('f-rango').value = state.precioMax ?? 200000;
+    document.getElementById('f-rango-label').textContent = fmt.precio(state.precioMax ?? 200000);
+    document.getElementById('f-orden').value = state.orden;
+  }
+
+  /* --------------------------------------------------------- EVENTOS --- */
+  document.querySelectorAll('[data-filtro="categoria"]').forEach(cb => cb.addEventListener('change', () => {
+    state.categorias = [...document.querySelectorAll('[data-filtro="categoria"]:checked')].map(x => x.value);
+    state.pagina = 1; render();
+  }));
+  document.querySelectorAll('[data-filtro="marca"]').forEach(cb => cb.addEventListener('change', () => {
+    state.marcas = [...document.querySelectorAll('[data-filtro="marca"]:checked')].map(x => x.value);
+    state.pagina = 1; render();
+  }));
+  document.querySelectorAll('input[name="rating"]').forEach(rb => rb.addEventListener('change', () => {
+    state.ratingMin = +rb.value; state.pagina = 1; render();
+  }));
+  document.getElementById('f-stock').addEventListener('change', e => { state.soloStock = e.target.checked; state.pagina = 1; render(); });
+  document.getElementById('f-buscar').addEventListener('input', debounce(e => { state.q = e.target.value.trim(); state.pagina = 1; render(); }, 350));
+  document.getElementById('f-orden').addEventListener('change', e => { state.orden = e.target.value; state.pagina = 1; render(); });
+  document.getElementById('f-precio-min').addEventListener('input', debounce(e => { state.precioMin = e.target.value ? +e.target.value : null; state.pagina = 1; render(); }, 400));
+  document.getElementById('f-precio-max').addEventListener('input', debounce(e => { state.precioMax = e.target.value ? +e.target.value : null; state.pagina = 1; render(); }, 400));
+  document.getElementById('f-rango').addEventListener('input', e => {
+    state.precioMax = +e.target.value;
+    document.getElementById('f-rango-label').textContent = fmt.precio(state.precioMax);
+    document.getElementById('f-precio-max').value = state.precioMax;
+    state.pagina = 1; render();
+  });
+
+  const limpiar = () => {
+    state.q = ''; state.categorias = []; state.marcas = [];
+    state.precioMin = null; state.precioMax = null; state.ratingMin = 0;
+    state.soloStock = false; state.oferta = false; state.novedad = false;
+    state.pagina = 1;
+    sincronizarInputs(); render();
+  };
+  document.getElementById('btn-limpiar-filtros').addEventListener('click', limpiar);
+  document.getElementById('btn-reset-vacio').addEventListener('click', limpiar);
+
+  // Filtros móviles
+  const panel = document.getElementById('filtros-contenido');
+  btnF.addEventListener('click', () => {
+    const oculto = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden');
+    if (oculto) {
+      panel.classList.add('fixed', 'inset-0', 'z-[60]', 'bg-slate-900/40', 'p-4', 'overflow-y-auto', 'space-y-4');
+      panel.innerHTML = '<div class="card card-pad !p-4 flex items-center justify-between mb-2"><h3 class="font-bold">Filtros</h3><button id="cerrar-filtros" class="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center"></button></div>' + panel.innerHTML;
+      panel.querySelector('#cerrar-filtros').innerHTML = ICONS.close;
+      panel.querySelector('#cerrar-filtros').addEventListener('click', () => {
+        panel.classList.add('hidden');
+        panel.classList.remove('fixed', 'inset-0', 'z-[60]', 'bg-slate-900/40', 'p-4', 'overflow-y-auto');
+      });
+    } else {
+      panel.classList.remove('fixed', 'inset-0', 'z-[60]', 'bg-slate-900/40', 'p-4', 'overflow-y-auto');
+    }
+  });
+
+  sincronizarInputs();
+  render();
+});
+</script>
+</body>
+</html>

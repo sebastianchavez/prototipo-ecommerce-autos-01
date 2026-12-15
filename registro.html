@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crear cuenta | Autobril</title>
+<meta name="description" content="Registrate gratis en Autobril y accede a tu historial de pedidos, direcciones guardadas y resenas.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen py-10 lg:py-16">
+  <div class="container-page max-w-2xl">
+    <div class="card card-pad !p-7 lg:!p-9">
+      <h1 class="font-display text-4xl font-bold text-slate-900">Crea tu cuenta</h1>
+      <p class="text-sm text-slate-500 mt-1.5 mb-7">Registro gratuito. Solo te pedimos lo esencial.</p>
+
+      <form id="form-registro" class="space-y-4" novalidate>
+        <div>
+          <label class="label" for="nombre">Nombre completo *</label>
+          <input type="text" id="nombre" class="field" placeholder="Juan Perez Gonzalez" autocomplete="name">
+          <p class="field-error" id="nombre-error">Ingresa tu nombre completo</p>
+        </div>
+
+        <div>
+          <label class="label" for="correo">Correo electronico *</label>
+          <div class="input-group">
+            <span class="input-icon" id="ic-mail"></span>
+            <input type="email" id="correo" class="field" placeholder="tu@correo.cl" autocomplete="email">
+          </div>
+          <p class="field-error" id="correo-error">Ingresa un correo electronico valido</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="label" for="telefono">Telefono</label>
+            <input type="tel" id="telefono" class="field" placeholder="+56 9 1234 5678" autocomplete="tel">
+          </div>
+          <div>
+            <label class="label" for="rut">RUT</label>
+            <input type="text" id="rut" class="field" placeholder="12.345.678-5">
+            <p class="field-error" id="rut-error">RUT invalido</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="label" for="password">Contrasena *</label>
+          <div class="input-group">
+            <span class="input-icon" id="ic-lock"></span>
+            <input type="password" id="password" class="field !pr-11" placeholder="Minimo 8 caracteres" autocomplete="new-password">
+            <button type="button" id="btn-ver-pass" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-700 transition" aria-label="Mostrar contrasena"></button>
+          </div>
+          <div class="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+            <div id="pw-medidor" class="h-full w-0 bg-red-500 transition-all duration-300"></div>
+          </div>
+          <p id="pw-texto" class="text-[11px] text-slate-400 mt-1">Usa al menos 8 caracteres, con letras y numeros</p>
+          <p class="field-error" id="password-error">La contrasena debe tener al menos 8 caracteres</p>
+        </div>
+
+        <div>
+          <label class="label" for="confirmar">Confirmar contrasena *</label>
+          <input type="password" id="confirmar" class="field" placeholder="Repite tu contrasena" autocomplete="new-password">
+          <p class="field-error" id="confirmar-error">Las contrasenas no coinciden</p>
+        </div>
+
+        <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+          <input type="checkbox" id="terminos" class="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0">
+          <span>Acepto los <a href="politicas.html#terminos" class="text-emerald-600 underline font-semibold">terminos y condiciones</a> y la
+          <a href="politicas.html" class="text-emerald-600 underline font-semibold">politica de privacidad</a> de Autobril.</span>
+        </label>
+        <p class="field-error" id="terminos-error">Debes aceptar los terminos y condiciones</p>
+
+        <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+          <input type="checkbox" id="newsletter" class="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0" checked>
+          <span>Quiero recibir ofertas, novedades y tutoriales de tecnica por correo electronico.</span>
+        </label>
+
+        <button type="submit" class="btn-primary w-full btn-lg">Crear mi cuenta</button>
+      </form>
+
+      <div class="mt-6 pt-6 border-t border-slate-100 text-center">
+        <p class="text-sm text-slate-500">
+          Ya tienes una cuenta?
+          <a href="login.html" class="font-bold text-emerald-600 hover:underline">Inicia sesion</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+window.addEventListener('load', function () {
+  mountChrome('perfil');
+
+  function setIcon(id, svg) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = svg;
+  }
+  setIcon('ic-mail', ICONS.mail);
+  setIcon('ic-lock', ICONS.lock);
+
+  var redirect = getParam('redirect') || 'perfil.html';
+
+  // Mostrar contrasena
+  var btnVer = document.getElementById('btn-ver-pass');
+  var pass = document.getElementById('password');
+  btnVer.innerHTML = ICONS.eye;
+  btnVer.addEventListener('click', function () {
+    var visible = pass.type === 'text';
+    pass.type = visible ? 'password' : 'text';
+    btnVer.innerHTML = visible ? ICONS.eye : ICONS.eyeOff;
+  });
+
+  // Medidor de fuerza
+  var medidor = document.getElementById('pw-medidor');
+  var texto = document.getElementById('pw-texto');
+  pass.addEventListener('input', function () {
+    var v = pass.value;
+    var f = 0;
+    if (v.length >= 8) f++;
+    if (/[A-Z]/.test(v)) f++;
+    if (/[0-9]/.test(v)) f++;
+    if (/[^A-Za-z0-9]/.test(v)) f++;
+    medidor.style.width = (f / 4) * 100 + '%';
+    var colores = ['bg-red-500', 'bg-red-400', 'bg-amber-500', 'bg-emerald-500'];
+    var etiquetas = ['Muy debil', 'Debil', 'Aceptable', 'Buena', 'Excelente'];
+    medidor.className = 'h-full transition-all duration-300 ' + (colores[Math.max(0, f - 1)] || 'bg-slate-300');
+    texto.textContent = v ? 'Fuerza: ' + (etiquetas[Math.max(0, f - 1)] || 'Muy debil') : 'Usa al menos 8 caracteres, con letras y numeros';
+    texto.className = 'text-[11px] mt-1 ' + (f >= 3 ? 'text-emerald-600 font-semibold' : 'text-slate-400');
+  });
+
+  // Formatear RUT
+  var rut = document.getElementById('rut');
+  rut.addEventListener('input', function () {
+    var v = rut.value.replace(/[^0-9kK]/g, '').toUpperCase();
+    if (v.length > 1) {
+      var cuerpo = v.slice(0, -1);
+      var factor = v.slice(-1);
+      rut.value = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + factor;
+    } else {
+      rut.value = v;
+    }
+  });
+
+  document.getElementById('form-registro').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.querySelectorAll('.field-invalid').forEach(function (c) { c.classList.remove('field-invalid'); });
+    document.querySelectorAll('.field-error').forEach(function (x) { x.classList.remove('visible'); });
+
+    var nombre = document.getElementById('nombre').value.trim();
+    var correo = document.getElementById('correo').value.trim();
+    var telefono = document.getElementById('telefono').value.trim();
+    var rutVal = document.getElementById('rut').value.trim();
+    var password = document.getElementById('password').value;
+    var confirmar = document.getElementById('confirmar').value;
+    var ok = true;
+
+    function marcar(id) {
+      document.getElementById(id).classList.add('field-invalid');
+      document.getElementById(id + '-error').classList.add('visible');
+      ok = false;
+    }
+
+    if (nombre.length < 3) marcar('nombre');
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(correo)) marcar('correo');
+    if (rutVal && !validarRut(rutVal)) marcar('rut');
+    if (password.length < 8) marcar('password');
+    if (password !== confirmar) marcar('confirmar');
+    if (!document.getElementById('terminos').checked) marcar('terminos');
+
+    if (!ok) { toast('Revisa los campos marcados', 'error'); return; }
+
+    var r = Store.register({ nombre: nombre, email: correo, password: password, telefono: telefono, rut: rutVal });
+    toast(r.msg, r.ok ? 'ok' : 'error');
+    if (r.ok) setTimeout(function () { location.href = redirect; }, 900);
+  });
+});
+</script>
+</body>
+</html>

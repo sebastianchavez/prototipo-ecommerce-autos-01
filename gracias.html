@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gracias | Autobril</title>
+<meta name="description" content="Gracias por contactarnos. Te responderemos a la brevedad.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen py-16 lg:py-24">
+  <div class="container-page max-w-xl text-center">
+    <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-6" id="ic-ok"></div>
+    <h1 class="font-display text-4xl lg:text-5xl font-bold text-slate-900">¡Gracias por escribirnos!</h1>
+    <p class="text-slate-500 mt-3 leading-relaxed">
+      Recibimos tu mensaje y te responderemos en menos de 2 horas hábiles de lunes a viernes.
+      Si tu consulta es urgente, llámanos al +56 2 2789 4410.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3 justify-center">
+      <a href="index.html" class="btn-primary">Ir al inicio</a>
+      <a href="productos.html" class="btn-outline">Ver productos</a>
+    </div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome();
+  document.getElementById('ic-ok').innerHTML = ICONS.check.replace('w-5 h-5', 'w-9 h-9');
+});
+</script>
+</body>
+</html>

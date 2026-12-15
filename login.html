@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iniciar sesión | Autobril</title>
+<meta name="description" content="Inicia sesión en tu cuenta de Autobril para ver tu historial de pedidos y direcciones guardadas.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen py-10 lg:py-16">
+  <div class="container-page">
+    <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center max-w-5xl mx-auto">
+
+      <!-- ============================================ FORM ========= -->
+      <div class="card card-pad lg:card-pad !p-7 lg:!p-9">
+        <h1 class="font-display text-4xl font-bold text-slate-900">Inicia sesión</h1>
+        <p class="text-sm text-slate-500 mt-1.5 mb-7">Accede a tu cuenta para ver tus pedidos y direcciones.</p>
+
+        <form id="form-login" class="space-y-4" novalidate>
+          <div>
+            <label class="label" for="email">Correo electrónico *</label>
+            <div class="input-group">
+              <span class="input-icon" id="ic-mail"></span>
+              <input type="email" id="email" class="field" placeholder="tu@correo.cl" autocomplete="email">
+            </div>
+            <p class="field-error" id="email-error">Ingresa un correo electrónico válido</p>
+          </div>
+
+          <div>
+            <label class="label" for="password">Contraseña *</label>
+            <div class="input-group">
+              <span class="input-icon" id="ic-lock"></span>
+              <input type="password" id="password" class="field !pr-11" placeholder="Tu contraseña" autocomplete="current-password">
+              <button type="button" id="btn-ver-pass" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-700 transition" aria-label="Mostrar contraseña"></button>
+            </div>
+            <p class="field-error" id="password-error">Ingresa tu contraseña</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <label class="flex items-center gap-2.5 text-sm text-slate-600 cursor-pointer">
+              <input type="checkbox" id="recordar" class="w-4 h-4 rounded accent-emerald-600"> Recordarme
+            </label>
+            <a href="recuperar-password.html" class="text-sm font-semibold text-emerald-600 hover:underline">¿Olvidaste tu contraseña?</a>
+          </div>
+
+          <button type="submit" class="btn-primary w-full btn-lg">Iniciar sesión</button>
+        </form>
+
+        <div class="mt-6 pt-6 border-t border-slate-100 text-center">
+          <p class="text-sm text-slate-500">
+            ¿Aún no tienes cuenta?
+            <a href="registro.html" class="font-bold text-emerald-600 hover:underline">Crear una cuenta gratis</a>
+          </p>
+        </div>
+
+        <!-- Demo -->
+        <div class="mt-5 p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Cuenta de demostración</p>
+          <p class="font-mono text-xs text-slate-600">demo@autobril.cl · demo1234</p>
+          <button id="btn-demo" class="btn-outline btn-sm w-full mt-3">Entrar con la cuenta demo</button>
+        </div>
+      </div>
+
+      <!-- ============================================ LATERAL ======== -->
+      <div class="hidden lg:block">
+        <div class="rounded-3xl bg-navy-800 text-white p-10 relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/10"></div>
+          <div class="absolute -bottom-20 -left-10 w-52 h-52 rounded-full bg-emerald-500/10"></div>
+          <div class="relative">
+            <span class="w-12 h-12 bg-emerald-500 text-slate-900 rounded-xl flex items-center justify-center mb-6" id="ic-hero"></span>
+            <h2 class="font-display text-4xl font-bold leading-tight">Todo tu taller<br>en un solo lugar</h2>
+            <ul class="mt-8 space-y-4">
+              <li class="flex gap-3.5">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5" data-check></span>
+                <span>
+                  <span class="block font-semibold text-sm">Historial completo de tus pedidos</span>
+                  <span class="block text-sm text-slate-400 mt-0.5 leading-relaxed">Consulta el estado de cada compra y descarga tus comprobantes.</span>
+                </span>
+              </li>
+              <li class="flex gap-3.5">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5" data-check></span>
+                <span>
+                  <span class="block font-semibold text-sm">Direcciones guardadas</span>
+                  <span class="block text-sm text-slate-400 mt-0.5 leading-relaxed">Guarda tus direcciones de entrega y retíralas en un clic.</span>
+                </span>
+              </li>
+              <li class="flex gap-3.5">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5" data-check></span>
+                <span>
+                  <span class="block font-semibold text-sm">Reseñas de tus productos</span>
+                  <span class="block text-sm text-slate-400 mt-0.5 leading-relaxed">Comparte tu experiencia y lee las de otros clientes de taller.</span>
+                </span>
+              </li>
+              <li class="flex gap-3.5">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5" data-check></span>
+                <span>
+                  <span class="block font-semibold text-sm">Seguimiento en tiempo real</span>
+                  <span class="block text-sm text-slate-400 mt-0.5 leading-relaxed">Entérate cuando tu pedido esté listo para retirar o salió hacia destino.</span>
+                </span>
+              </li>
+            </ul>
+            <div class="mt-9 pt-6 border-t border-white/10 flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-sm text-emerald-300">RV</span>
+              <span>
+                <span class="block text-xs text-slate-400">¿Primera vez en Autobril?</span>
+                <a href="registro.html" class="block font-bold text-emerald-400 hover:underline">Crea tu cuenta gratis →</a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome('perfil');
+  document.getElementById('ic-mail').innerHTML = ICONS.mail;
+  document.getElementById('ic-lock').innerHTML = ICONS.lock;
+  document.getElementById('ic-hero').innerHTML = ICONS.spray;
+  document.querySelectorAll('[data-check]').forEach(el => el.innerHTML = ICONS.check.replace('w-5 h-5', 'w-3.5 h-3.5'));
+
+  const redirect = getParam('redirect') || 'perfil.html';
+
+  // Ver contraseña
+  const btnVer = document.getElementById('btn-ver-pass');
+  const pass = document.getElementById('password');
+  btnVer.innerHTML = ICONS.eye;
+  btnVer.addEventListener('click', () => {
+    const visible = pass.type === 'text';
+    pass.type = visible ? 'password' : 'text';
+    btnVer.innerHTML = visible ? ICONS.eye : ICONS.eyeOff;
+    btnVer.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+  });
+
+  document.getElementById('form-login').addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.field-invalid').forEach(c => c.classList.remove('field-invalid'));
+    document.querySelectorAll('.field-error').forEach(x => x.classList.remove('visible'));
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    let ok = true;
+
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) {
+      document.getElementById('email').classList.add('field-invalid');
+      document.getElementById('email-error').classList.add('visible');
+      ok = false;
+    }
+    if (password.length < 4) {
+      document.getElementById('password').classList.add('field-invalid');
+      document.getElementById('password-error').classList.add('visible');
+      ok = false;
+    }
+    if (!ok) return;
+
+    const r = Store.login({ email, password });
+    toast(r.msg, r.ok ? 'ok' : 'error');
+    if (r.ok) setTimeout(() => location.href = redirect, 800);
+  });
+
+  document.getElementById('btn-demo').addEventListener('click', () => {
+    document.getElementById('email').value = 'demo@autobril.cl';
+    document.getElementById('password').value = 'demo1234';
+    document.getElementById('form-login').dispatchEvent(new Event('submit', { cancelable: true }));
+  });
+});
+</script>
+</body>
+</html>

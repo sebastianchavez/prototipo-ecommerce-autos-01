@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Página no encontrada | Autobril</title>
+<meta name="description" content="La página que buscas no existe o fue movida.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen flex items-center py-16">
+  <div class="container-page max-w-xl text-center">
+    <p class="font-display text-8xl lg:text-9xl font-bold text-emerald-500 leading-none">404</p>
+    <h1 class="font-display text-3xl lg:text-4xl font-bold text-slate-900 mt-3">Esta página no existe</h1>
+    <p class="text-slate-500 mt-3 leading-relaxed">
+      El enlace que seguiste está roto o la página fue movida. Te dejamos algunos
+      accesos útiles para que sigas navegando.
+    </p>
+
+    <form id="buscador-404" class="mt-7 flex gap-2 max-w-md mx-auto">
+      <input type="search" name="q" placeholder="Buscar productos..." class="field">
+      <button type="submit" class="btn-dark shrink-0">Buscar</button>
+    </form>
+
+    <div class="mt-8 flex flex-wrap gap-3 justify-center">
+      <a href="index.html" class="btn-primary">Ir al inicio</a>
+      <a href="productos.html" class="btn-outline">Ver catálogo</a>
+      <a href="contacto.html" class="btn-ghost">Contacto</a>
+    </div>
+
+    <div class="mt-12 text-left">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Categorías populares</p>
+      <div class="flex flex-wrap gap-2">
+        <a href="productos.html?categoria=pintura" class="chip">Pintura Automotriz</a>
+        <a href="productos.html?categoria=barnices" class="chip">Barnices</a>
+        <a href="productos.html?categoria=pulimentos" class="chip">Pulimentos</a>
+        <a href="productos.html?categoria=lijas" class="chip">Lijas y Abrasivos</a>
+        <a href="productos.html?categoria=herramientas" class="chip">Herramientas</a>
+        <a href="productos.html?categoria=proteccion" class="chip">Protección y Ceras</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome();
+  document.getElementById('buscador-404').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = new FormData(e.target).get('q').trim();
+    location.href = q ? 'productos.html?q=' + encodeURIComponent(q) : 'productos.html';
+  });
+});
+</script>
+</body>
+</html>

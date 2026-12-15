@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡Compra confirmada! | Autobril</title>
+<meta name="description" content="Tu pedido ha sido confirmado. Descarga tu comprobante o revisa el historial de tus pedidos.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main class="bg-slate-50 min-h-screen py-8 lg:py-12">
+  <div class="container-page max-w-4xl">
+    <div id="contenido-orden"></div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome('productos');
+  const cont = document.getElementById('contenido-orden');
+  const id = getParam('id');
+  const orden = Store.getOrder(id);
+
+  if (!orden) {
+    cont.innerHTML = `
+      <div class="card py-16 px-6 text-center max-w-lg mx-auto">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-100 text-slate-300 flex items-center justify-center mb-5" id="ic-x"></div>
+        <h1 class="font-display text-3xl text-slate-800">No encontramos ese pedido</h1>
+        <p class="text-slate-500 mt-2 mb-6">El número de orden no existe o ya no está disponible.</p>
+        <a href="perfil.html" class="btn-dark">Ver mis pedidos</a>
+      </div>`;
+    document.getElementById('ic-x').innerHTML = ICONS.close;
+    return;
+  }
+
+  const estadoTone = {
+    'Pagado': 'bg-emerald-100 text-emerald-700',
+    'Pendiente de pago': 'bg-amber-100 text-amber-700',
+    'Enviado': 'bg-blue-100 text-blue-700',
+    'Entregado': 'bg-slate-100 text-slate-700',
+    'Cancelado': 'bg-red-100 text-red-600'
+  };
+
+  const ETAPAS = [
+    { k: 'Pagado', t: 'Pago confirmado', d: 'Recibimos tu pedido y el pago fue aprobado.' },
+    { k: 'Preparando', t: 'Preparando tu pedido', d: 'Estamos verificando y embalando los productos.' },
+    { k: 'Enviado', t: 'Enviado', d: 'Tu pedido salió hacia destino con la courier.' },
+    { k: 'Entregado', t: 'Entregado', d: 'Tu pedido fue entregado satisfactoriamente.' }
+  ];
+  const idxEstado = Math.max(0, ETAPAS.findIndex(e => e.k === orden.estado));
+
+  cont.innerHTML = `
+    <!-- ============================================ ENCABEZADO ==== -->
+    <div class="text-center mb-8 print-break">
+      <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-5 no-print" id="ic-ok"></div>
+      <h1 class="font-display text-4xl lg:text-5xl font-bold text-slate-900">
+        ${orden.estado === 'Pendiente de pago' ? '¡Pedido registrado!' : '¡Gracias por tu compra!'}
+      </h1>
+      <p class="text-slate-500 mt-2 max-w-lg mx-auto">
+        ${orden.estado === 'Pendiente de pago'
+          ? 'Tu pedido quedó registrado. Puedes pagarlo en efectivo al retirarlo en tienda.'
+          : 'Tu pedido fue confirmado correctamente. Te enviamos los detalles a tu correo.'}
+      </p>
+      <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm">
+        <span class="text-xs text-slate-500 font-semibold">Orden</span>
+        <span class="font-mono font-bold text-slate-800">${orden.id}</span>
+      </div>
+    </div>
+
+    <!-- ============================================ TARJETAS ======= -->
+    <div class="grid lg:grid-cols-3 gap-4 mb-6">
+      <div class="card card-pad">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Estado del pedido</p>
+        <span class="badge ${estadoTone[orden.estado] || 'bg-slate-100 text-slate-700'} !text-xs !px-3 !py-1.5">${orden.estado}</span>
+        <p class="text-xs text-slate-500 mt-2.5">Fecha: ${fmt.fechaHora(orden.fecha)}</p>
+      </div>
+      <div class="card card-pad">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tipo de envío</p>
+        <p class="font-semibold text-slate-800 text-sm">${orden.envio.tipo}</p>
+        <p class="text-xs text-slate-500 mt-1">${orden.envio.plazo}</p>
+      </div>
+      <div class="card card-pad">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Medio de pago</p>
+        <p class="font-semibold text-slate-800 text-sm">${orden.pago.medio}</p>
+        <p class="text-xs text-slate-500 mt-1">${orden.pago.detalle}</p>
+      </div>
+    </div>
+
+    <!-- ============================================ TIMELINE ====== -->
+    <div class="card card-pad mb-6 print-break">
+      <h2 class="font-bold text-slate-800 mb-5">Seguimiento del pedido</h2>
+      <div class="grid sm:grid-cols-4 gap-4">
+        ${ETAPAS.map((e, i) => {
+          const done = i <= idxEstado;
+          const actual = i === idxEstado;
+          return `
+            <div class="relative">
+              ${i < ETAPAS.length - 1 ? '<div class="absolute left-8 top-4 h-0.5 w-[calc(100%-1rem)] bg-slate-200 hidden sm:block"><span class="block h-full bg-emerald-500 ' + (i < idxEstado ? 'w-full' : 'w-0') + '"></span></div>' : ''}
+              <div class="flex sm:block items-center gap-3">
+                <span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-4 border-white ring-2 ${
+                  done ? 'bg-emerald-600 text-white ring-emerald-200' : 'bg-slate-100 text-slate-400 ring-slate-200'}">
+                  ${done ? ICONS.check.replace('w-5 h-5', 'w-4 h-4') : i + 1}
+                </span>
+                <div class="sm:mt-3">
+                  <p class="font-semibold text-sm ${done ? 'text-slate-800' : 'text-slate-400'}">${e.t}</p>
+                  <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">${e.d}</p>
+                </div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-[1fr_320px] gap-4 lg:gap-6 items-start">
+      <!-- ======================================== ITEMS ========== -->
+      <div class="space-y-4">
+        <div class="card overflow-hidden print-break">
+          <h2 class="font-bold text-slate-800 px-5 py-4 border-b border-slate-100">Productos ({orden.items.length})</h2>
+          <ul class="divide-y divide-slate-100">
+            ${orden.items.map(i => `
+              <li class="p-4 sm:p-5 flex gap-4">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 relative">
+                  <img src="${i.imagen}" alt="${fmt.esc(i.nombre)}" loading="lazy" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+                  <span class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-slate-800 text-white text-[10px] font-bold rounded-full flex items-center justify-center">${i.cantidad}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h3 class="font-semibold text-sm text-slate-800 leading-snug">${fmt.esc(i.nombre)}</h3>
+                  <p class="text-xs text-slate-400 mt-1">${fmt.precio(i.precio)} c/u — ${i.cantidad}</p>
+                </div>
+                <span class="font-bold text-slate-800 shrink-0">${fmt.precio(i.precio * i.cantidad)}</span>
+              </li>`).join('')}
+          </ul>
+        </div>
+
+        <!-- Dirección -->
+        <div class="card card-pad print-break">
+          <h2 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="text-emerald-600">${ICONS.pin}</span> ${orden.envio.tipo === 'Retiro en tienda' ? 'Tienda de retiro' : 'Dirección de envío'}
+          </h2>
+          ${orden.envio.tipo === 'Retiro en tienda' ? `
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Te avisaremos por email y WhatsApp cuando tu pedido esté listo para retirar.
+              Presenta tu número de orden <b class="font-mono">${orden.id}</b> en cualquiera de nuestras tiendas.
+            </p>
+            <ul class="mt-3 space-y-2 text-sm text-slate-600">
+              ${window.DATA.TIENDAS.map(t => `
+                <li class="flex gap-2">
+                  <span class="text-emerald-600 mt-0.5">${ICONS.store}</span>
+                  <span><b>${t.nombre}</b><br><span class="text-xs text-slate-500">${t.direccion}</span></span>
+                </li>`).join('')}
+            </ul>` : `
+            <address class="not-italic text-sm text-slate-600 leading-relaxed">
+              <b class="text-slate-800">${fmt.esc(orden.direccion.receptor || '')}</b><br>
+              ${fmt.esc(orden.direccion.direccion || '')} ${fmt.esc(orden.direccion.numero || '')}
+              ${orden.direccion.depto ? ', ' + fmt.esc(orden.direccion.depto) : ''}<br>
+              ${fmt.esc(orden.direccion.comuna || '')}, ${fmt.esc(orden.direccion.region || '')}<br>
+              ${orden.direccion.referencia ? '<span class="text-slate-500">Ref: ' + fmt.esc(orden.direccion.referencia) + '</span><br>' : ''}
+              Tel: ${fmt.esc(orden.direccion.telefono || '')}<br>
+              ${orden.direccion.email ? 'Email: ' + fmt.esc(orden.direccion.email) : ''}
+            </address>`}
+        </div>
+      </div>
+
+      <!-- ======================================== TOTALES ========= -->
+      <aside class="space-y-4">
+        <div class="card card-pad print-break">
+          <h2 class="font-bold text-slate-800 mb-4">Detalle del pago</h2>
+          <dl class="space-y-3 text-sm">
+            <div class="flex justify-between">
+              <dt class="text-slate-500">Subtotal</dt>
+              <dd class="font-semibold text-slate-800">${fmt.precio(orden.subtotal)}</dd>
+            </div>
+            ${orden.descuento > 0 ? `
+            <div class="flex justify-between text-emerald-600">
+              <dt>Descuento ${orden.cupon ? `(${orden.cupon})` : ''}</dt>
+              <dd class="font-semibold">-${fmt.precio(orden.descuento)}</dd>
+            </div>` : ''}
+            <div class="flex justify-between">
+              <dt class="text-slate-500">Envío</dt>
+              <dd class="font-semibold ${orden.envioCosto === 0 ? 'text-emerald-600' : 'text-slate-800'}">${orden.envioCosto === 0 ? 'Gratis' : fmt.precio(orden.envioCosto)}</dd>
+            </div>
+          </dl>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-baseline">
+            <span class="font-bold text-slate-800">Total</span>
+            <span class="font-display text-3xl font-bold text-slate-900">${fmt.precio(orden.total)}</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1 text-right">IVA incluido</p>
+        </div>
+
+        <div class="card card-pad print-break">
+          <h3 class="font-bold text-sm text-slate-800 mb-3">¿Necesitas algo más?</h3>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="contacto.html" class="text-emerald-600 font-semibold hover:underline">Contactar al equipo →</a></li>
+            <li><a href="productos.html" class="text-emerald-600 font-semibold hover:underline">Seguir comprando →</a></li>
+            <li><a href="politicas.html" class="text-emerald-600 font-semibold hover:underline">Política de devoluciones →</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ============================================ BOTONES ======== -->
+    <div class="mt-8 grid sm:grid-cols-2 gap-4 no-print">
+      <button id="btn-imprimir" class="btn-dark btn-lg w-full">
+        ${ICONS.print} Imprimir comprobante
+      </button>
+      <a href="perfil.html#pedidos" class="btn-primary btn-lg w-full">
+        ${ICONS.headset} Ver historial de pedidos
+      </a>
+    </div>
+
+    <p class="text-center text-xs text-slate-400 mt-4 no-print">
+      Guarda tu comprobante. Te enviamos una copia por email a ${fmt.esc(orden.direccion.email || 'tu correo registrado')}.
+    </p>
+
+    <!-- Encabezado solo para impresión -->
+    <div class="print-only mb-6 pb-4 border-b-2 border-slate-800">
+      <div class="flex items-center gap-3">
+        <span class="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center text-emerald-400">${ICONS.spray}</span>
+        <div>
+          <p class="font-display text-2xl font-bold text-slate-900 leading-none">AUTOBRIL</p>
+          <p class="text-[10px] font-bold tracking-[0.18em] text-emerald-700 uppercase">Pintura Automotriz</p>
+        </div>
+      </div>
+      <p class="text-xs text-slate-600 mt-3">
+        Autobril Ltda. · RUT 76.543.210-9<br>
+        Av. Américo Vespucio Sur 1250, Maipú, Santiago · +56 2 2789 4410 · contacto@autobril.cl
+      </p>
+    </div>`;
+
+  document.getElementById('ic-ok').innerHTML = ICONS.check.replace('w-5 h-5', 'w-10 h-10');
+
+  document.getElementById('btn-imprimir').addEventListener('click', () => {
+    toast('Preparando comprobante para imprimir...', 'info', 2000);
+    setTimeout(() => window.print(), 350);
+  });
+});
+</script>
+</body>
+</html>

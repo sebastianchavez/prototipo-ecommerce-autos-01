@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autobril | Pintura Automotriz, Barnices y Pulimentos</title>
+<meta name="description" content="Tienda online de pintura automotriz, barnices 2K, pulimentos, lijas y herramientas. Retiro en tienda en 24 horas y envío a todo Chile.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans-body">
+
+<div id="app-header"></div>
+
+<main>
+  <!-- ================================================================ HERO -->
+  <section class="relative bg-navy-800 overflow-hidden" aria-label="Ofertas destacadas">
+    <div id="hero-slider" class="relative h-[420px] sm:h-[480px] lg:h-[560px]">
+      <!-- slides -->
+    </div>
+
+    <!-- Flechas -->
+    <button id="hero-prev" class="no-print absolute left-3 lg:left-6 top-1/2 -translate-y-1/2 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-white/20 hover:bg-white hover:text-navy-800 text-white backdrop-blur transition z-20 flex items-center justify-center" aria-label="Banner anterior"></button>
+    <button id="hero-next" class="no-print absolute right-3 lg:right-6 top-1/2 -translate-y-1/2 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-white/20 hover:bg-white hover:text-navy-800 text-white backdrop-blur transition z-20 flex items-center justify-center" aria-label="Banner siguiente"></button>
+
+    <!-- Indicadores -->
+    <div id="hero-dots" class="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-2 z-20"></div>
+  </section>
+
+  <!-- ======================================================== CATEGORÍAS -->
+  <section class="section">
+    <div class="container-page">
+      <div class="text-center">
+        <h2 class="section-title">Categorías</h2>
+        <p class="section-sub mx-auto">Encuentra todo lo que necesitas para llevar tu pintura al siguiente nivel.</p>
+      </div>
+      <div id="grid-categorias" class="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================== OFERTAS -->
+  <section class="section section-alt">
+    <div class="container-page">
+      <div class="flex items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="badge-red mb-2">Liquidación</span>
+          <h2 class="section-title">Ofertas</h2>
+          <p class="section-sub">Descuentos directos hasta el 35% en productos seleccionados.</p>
+        </div>
+        <a href="productos.html?oferta=1" class="hidden sm:inline-flex btn-outline btn-sm shrink-0">Ver todas</a>
+      </div>
+      <div data-carousel class="relative">
+        <button data-carousel-prev class="no-print hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+        <div data-carousel-track class="flex gap-4 overflow-x-auto snap-row no-scrollbar pb-2 -mx-4 px-4 lg:mx-0 lg:px-0"></div>
+        <button data-carousel-next class="no-print hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== MÁS VENDIDOS -->
+  <section class="section">
+    <div class="container-page">
+      <div class="flex items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="badge-amber mb-2">Favoritos</span>
+          <h2 class="section-title">Más vendidos</h2>
+          <p class="section-sub">Lo que más quitter our clientes compran cada mes.</p>
+        </div>
+        <a href="productos.html?orden=rating" class="hidden sm:inline-flex btn-outline btn-sm shrink-0">Ver todos</a>
+      </div>
+      <div data-carousel class="relative">
+        <button data-carousel-prev class="no-print hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+        <div data-carousel-track class="flex gap-4 overflow-x-auto snap-row no-scrollbar pb-2 -mx-4 px-4 lg:mx-0 lg:px-0"></div>
+        <button data-carousel-next class="no-print hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= BANNER -->
+  <section class="relative bg-navy-800 overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=1600&q=80" alt="" class="w-full h-full object-cover opacity-25" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+      <div class="absolute inset-0 bg-gradient-to-r from-navy-800 via-navy-800/85 to-navy-800/30"></div>
+    </div>
+    <div class="container-page relative py-16 lg:py-24">
+      <div class="max-w-2xl">
+        <span class="badge bg-emerald-500/20 text-emerald-300 mb-4">Asesoría técnica incluida</span>
+        <h2 class="font-display text-4xl lg:text-6xl font-bold text-white leading-none">
+          ¿No sabes qué producto<br>necesitas para tu auto?
+        </h2>
+        <p class="mt-4 text-slate-300 text-base lg:text-lg">
+          Nuestro equipo de asesores técnicos te ayuda a elegir el sistema correcto de pintura,
+         Barniz y pulido según el estado de tu superficie, tu presupuesto y el resultado que buscas.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="contacto.html" class="btn-primary btn-lg">Hablar con un asesor</a>
+          <a href="productos.html" class="btn btn-lg bg-white/10 text-white border border-white/25 hover:bg-white hover:text-navy-800 transition">Ver catálogo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== PROMOCIONES -->
+  <section class="section section-alt">
+    <div class="container-page">
+      <div class="flex items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="badge-emerald mb-2">Precio especial</span>
+          <h2 class="section-title">Promociones</h2>
+          <p class="section-sub">Combos y precios especiales por tiempo limitado.</p>
+        </div>
+        <a href="productos.html?oferta=1" class="hidden sm:inline-flex btn-outline btn-sm shrink-0">Ver todas</a>
+      </div>
+      <div data-carousel class="relative">
+        <button data-carousel-prev class="no-print hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+        <div data-carousel-track class="flex gap-4 overflow-x-auto snap-row no-scrollbar pb-2 -mx-4 px-4 lg:mx-0 lg:px-0"></div>
+        <button data-carousel-next class="no-print hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= NOVEDADES -->
+  <section class="section">
+    <div class="container-page">
+      <div class="flex items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="badge-emerald mb-2">Recién llegado</span>
+          <h2 class="section-title">Novedades</h2>
+          <p class="section-sub">Lo último que llegó a nuestro catálogo.</p>
+        </div>
+        <a href="productos.html?novedad=1" class="hidden sm:inline-flex btn-outline btn-sm shrink-0">Ver todos</a>
+      </div>
+      <div data-carousel class="relative">
+        <button data-carousel-prev class="no-print hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+        <div data-carousel-track class="flex gap-4 overflow-x-auto snap-row no-scrollbar pb-2 -mx-4 px-4 lg:mx-0 lg:px-0"></div>
+        <button data-carousel-next class="no-print hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= DESTACADOS -->
+  <section class="section section-alt">
+    <div class="container-page">
+      <div class="text-center mb-8">
+        <span class="badge-amber mb-2">Selección del equipo</span>
+        <h2 class="section-title">Destacados</h2>
+        <p class="section-sub mx-auto">Los productos que nuestro equipo de taller recomienda para el 90% de los trabajos.</p>
+      </div>
+      <div data-carousel class="relative">
+        <button data-carousel-prev class="no-print hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+        <div data-carousel-track class="flex gap-4 overflow-x-auto snap-row no-scrollbar pb-2 -mx-4 px-4 lg:mx-0 lg:px-0"></div>
+        <button data-carousel-next class="no-print hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-slate-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ MARCAS -->
+  <section class="section border-t border-slate-100">
+    <div class="container-page">
+      <p class="text-center text-xs font-bold uppercase tracking-[0.2em] text-slate-400 mb-8">Distribuidores autorizados</p>
+      <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-4">
+        <div class="h-16 flex items-center justify-center rounded-xl bg-slate-50 hover:bg-emerald-50 transition cursor-default font-display text-lg text-slate-400 hover:text-emerald-700">ProRust</div>
+        <div class="h-16 flex items-center justify-center rounded-xl bg-slate-50 hover:bg-emerald-50 transition cursor-default font-display text-lg text-slate-400 hover:text-emerald-700">AutoBril</div>
+        <div class="h-16 flex items-center justify-center rounded-xl bg-slate-50 hover:bg-emerald-50 transition cursor-default font-display text-lg text-slate-400 hover:text-emerald-700">ColorMax</div>
+        <div class="h-16 flex items-center justify-center rounded-xl bg-slate-50 hover:bg-emerald-50 transition cursor-default font-display text-lg text-slate-400 hover:text-emerald-700">PrepPro</div>
+        <div class="h-16 flex items-center justify-center rounded-xl bg-slate-50 hover:bg-emerald-50 transition cursor-default font-display text-lg text-slate-400 hover:text-emerald-700">SecoTotal</div>
+        <div class="h-16 flex items-center justify-center rounded-xl bg-slate-50 hover:bg-emerald-50 transition cursor-default font-display text-lg text-slate-400 hover:text-emerald-700">NanoCoat</div>
+        <div class="h-16 flex items-center justify-center rounded-xl bg-slate-50 hover:bg-emerald-50 transition cursor-default font-display text-lg text-slate-400 hover:text-emerald-700">ToolMaster</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ TALLER -->
+  <section class="section bg-slate-50 border-t border-slate-100">
+    <div class="container-page grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div>
+        <span class="badge-emerald mb-3">Servicio técnico</span>
+        <h2 class="section-title">¿Prefieres que lo<br>hagamos por ti?</h2>
+        <p class="mt-4 text-slate-600 leading-relaxed">
+          Tenemos un taller de pintura y restoration con 6 Boxes, cabina de horneado y cabina de secado.
+          Trayectemos de masilla, reparación de parachoques y pulido espejo con garantía de 6 meses.
+        </p>
+        <ul class="mt-6 space-y-3">
+          <li class="flex items-start gap-3 text-sm text-slate-600">
+            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5" id="ic-check"></span>
+            Diagnóstico gratuito con cotización sin compromiso
+          </li>
+          <li class="flex items-start gap-3 text-sm text-slate-600">
+            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5" id="ic-check2"></span>
+            Pintura 2K con curado en horno de 60 °C
+          </li>
+          <li class="flex items-start gap-3 text-sm text-slate-600">
+            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5" id="ic-check3"></span>
+            Garantía de 6 meses en todos los trabajos de color
+          </li>
+        </ul>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="contacto.html" class="btn-dark">Agendar una hora</a>
+          <a href="nosotros.html" class="btn-outline">Conocer el taller</a>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=700&q=80" alt="Taller de pintura" loading="lazy" class="rounded-2xl h-52 lg:h-64 w-full object-cover shadow-lg" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <img src="https://images.pexels.com/photos/4481259/pexels-photo-4481259.jpeg?auto=compress&cs=tinysrgb&w=700" alt="Pintura de auto" loading="lazy" class="rounded-2xl h-52 lg:h-64 w-full object-cover shadow-lg mt-6 lg:mt-10" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== NOTICIAS -->
+  <section class="section">
+    <div class="container-page">
+      <div class="flex items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="badge-slate mb-2">Blog</span>
+          <h2 class="section-title">Noticias de Autobril</h2>
+          <p class="section-sub">Guías, técnicas y noticias del mundo de la pintura.</p>
+        </div>
+      </div>
+      <div id="grid-noticias" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  mountChrome('inicio');
+  const D = window.DATA;
+
+  /* ---------------------------------------------------------- HERO --- */
+  const hero = document.getElementById('hero-slider');
+  const dotsWrap = document.getElementById('hero-dots');
+  let slide = 0;
+
+  hero.innerHTML = D.BANNERS.map((b, i) => `
+    <div class="hero-slide absolute inset-0 transition-opacity duration-700 ${i === 0 ? 'opacity-100' : 'opacity-0'}" data-slide="${i}">
+      <div class="absolute inset-0">
+        <img src="${b.imagen}" alt="" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <div class="absolute inset-0" style="background:linear-gradient(90deg, ${b.color} 0%, ${b.color}E6 42%, ${b.color}55 100%)"></div>
+      </div>
+      <div class="relative h-full flex items-center">
+        <div class="container-page">
+          <div class="max-w-2xl text-white">
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-7xl font-bold leading-[0.95] tracking-tight">${b.titulo}</h1>
+            <p class="mt-4 lg:mt-5 text-slate-200 text-sm sm:text-base lg:text-lg max-w-xl">${b.subtitulo}</p>
+            <div class="mt-6 lg:mt-8 flex flex-wrap gap-3">
+              <a href="${b.href}" class="btn-primary btn-lg">${b.cta}</a>
+              <a href="nosotros.html" class="btn btn-lg bg-white/10 text-white border border-white/25 hover:bg-white hover:text-navy-800 transition">Conocernos</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  dotsWrap.innerHTML = D.BANNERS.map((_, i) => `
+    <button class="hero-dot w-2.5 h-2.5 rounded-full transition-all ${i === 0 ? 'bg-emerald-400 w-8' : 'bg-white/40 hover:bg-white/70'}" data-dot="${i}" aria-label="Ir al banner ${i + 1}"></button>`).join('');
+
+  const showSlide = (n) => {
+    slide = (n + D.BANNERS.length) % D.BANNERS.length;
+    hero.querySelectorAll('.hero-slide').forEach((s, i) => {
+      s.classList.toggle('opacity-100', i === slide);
+      s.classList.toggle('opacity-0', i !== slide);
+    });
+    dotsWrap.querySelectorAll('.hero-dot').forEach((d, i) => {
+      d.classList.toggle('bg-emerald-400', i === slide);
+      d.classList.toggle('w-8', i === slide);
+      d.classList.toggle('bg-white/40', i !== slide);
+      d.classList.toggle('w-2.5', i !== slide);
+    });
+  };
+
+  document.getElementById('hero-prev').innerHTML = ICONS.chevronLeft;
+  document.getElementById('hero-next').innerHTML = ICONS.chevronRight;
+  document.getElementById('hero-prev').addEventListener('click', () => showSlide(slide - 1));
+  document.getElementById('hero-next').addEventListener('click', () => showSlide(slide + 1));
+  dotsWrap.querySelectorAll('.hero-dot').forEach(d => d.addEventListener('click', () => showSlide(+d.dataset.dot)));
+
+  let heroTimer = setInterval(() => showSlide(slide + 1), 6000);
+  document.getElementById('hero-slider').addEventListener('mouseenter', () => clearInterval(heroTimer));
+  document.getElementById('hero-slider').addEventListener('mouseleave', () => { heroTimer = setInterval(() => showSlide(slide + 1), 6000); });
+
+  /* ----------------------------------------------------- CATEGORÍAS --- */
+  document.getElementById('grid-categorias').innerHTML = D.CATEGORIAS.map(c => `
+    <a href="productos.html?categoria=${c.id}"
+       class="group flex flex-col items-center text-center p-5 lg:p-6 rounded-2xl bg-slate-50 hover:bg-white border border-transparent hover:border-slate-100 hover:shadow-xl transition-all duration-300 hover-raise">
+      <span class="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-white text-emerald-600 flex items-center justify-center shadow-sm group-hover:bg-emerald-600 group-hover:text-white group-hover:scale-110 transition-all duration-300">
+        ${ICONS[c.icon] || ICONS.grid}
+      </span>
+      <h3 class="mt-3.5 font-semibold text-sm text-slate-800 group-hover:text-emerald-700 transition text-center leading-tight">${c.nombre}</h3>
+      <span class="mt-1 text-[11px] text-slate-400 group-hover:text-slate-500 transition text-center line-clamp-2">${c.desc}</span>
+      <span class="mt-2.5 text-[11px] font-bold text-emerald-600 opacity-0 group-hover:opacity-100 transition">Ver productos →</span>
+    </a>`).join('');
+
+  /* ------------------------------------------------------ CARRUSELES --- */
+  const carruseles = [
+    { sel: 'section:nth-of-type(3) [data-carousel-track]', items: D.PRODUCTOS.filter(p => p.badge === 'Oferta').slice(0, 12) },
+    { sel: 'section:nth-of-type(4) [data-carousel-track]', items: [...D.PRODUCTOS].sort((a, b) => b.rating * b.numResenas - a.rating * a.numResenas).slice(0, 12) },
+    { sel: 'section:nth-of-type(6) [data-carousel-track]', items: D.PRODUCTOS.filter(p => p.badge === 'Top' || p.precioAntes).slice(0, 12) },
+    { sel: 'section:nth-of-type(7) [data-carousel-track]', items: D.PRODUCTOS.filter(p => p.esNuevo).concat(D.PRODUCTOS.slice(-4)).slice(0, 12) },
+    { sel: 'section:nth-of-type(8) [data-carousel-track]', items: D.PRODUCTOS.filter(p => p.destacado).slice(0, 12) }
+  ];
+  carruseles.forEach(c => {
+    const track = document.querySelector(c.sel);
+    if (!track) return;
+    track.innerHTML = c.items.map(p => `
+      <div class="snap-item shrink-0 w-[170px] sm:w-[210px] lg:w-[240px]">${productCardHTML(p)}</div>`).join('');
+  });
+
+  /* ---------------------------------------------------------- NOTICIAS --- */
+  document.getElementById('grid-noticias').innerHTML = D.NOTICIAS.map(n => `
+    <article class="group card overflow-hidden hover:shadow-xl transition-all duration-300 hover-raise">
+      <div class="aspect-[16/10] overflow-hidden bg-slate-100">
+        <img src="${n.imagen}" alt="${fmt.esc(n.titulo)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+      </div>
+      <div class="p-5">
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="badge-emerald">${n.categoria}</span>
+          <span class="text-slate-400">${fmt.fechaCorta(n.fecha)}</span>
+        </div>
+        <h3 class="mt-2.5 font-semibold text-slate-800 leading-snug group-hover:text-emerald-700 transition line-clamp-2">${fmt.esc(n.titulo)}</h3>
+        <p class="mt-2 text-xs text-slate-500 leading-relaxed line-clamp-3">${fmt.esc(n.resumen)}</p>
+        <a href="contacto.html" class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:gap-2.5 transition-all">
+          Leer más ${ICONS.arrowRight}
+        </a>
+      </div>
+    </article>`).join('');
+
+  /* --------------------------------------------------------- CHECKS --- */
+  ['ic-check', 'ic-check2', 'ic-check3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = ICONS.check;
+  });
+
+  initCarousels();
+  bindAddToCartButtons();
+});
+</script>
+</body>
+</html>
